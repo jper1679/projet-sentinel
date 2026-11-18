@@ -1,8 +1,9 @@
 // =============================================================================
 // Projet Sentinel — ScratchpadModal (Ingestion de notes brutes par IA Gemini)
+// Supporte le mode "Brain Dump en vrac" multi-projets et les procédures
 // =============================================================================
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import {
   Sparkles,
   X,
@@ -20,6 +21,11 @@ import {
   ArrowRight,
   Workflow,
   FolderGit2,
+  DollarSign,
+  Lock,
+  Lightbulb,
+  Zap,
+  Tag,
 } from 'lucide-react'
 import {
   parseScratchpad,
@@ -32,7 +38,6 @@ import {
   DisciplineEnum,
 } from '@/services/agentService'
 import { useAppStore } from '@/store/useAppStore'
-
 import { formatErrorMessage } from '@/utils/errorUtils'
 
 interface ScratchpadModalProps {
@@ -41,21 +46,26 @@ interface ScratchpadModalProps {
   onApplied: () => void
 }
 
-const ACTION_TYPE_LABELS: Record<ActionTypeEnum, { label: string; bg: string; text: string; icon: React.ReactNode }> = {
-  CREATE_TASK: { label: 'Tâche', bg: 'bg-blue-500/10 border-blue-500/30', text: 'text-blue-400', icon: <CheckSquare size={13} /> },
-  PROCUREMENT_ITEM: { label: 'Achat / Stock', bg: 'bg-emerald-500/10 border-emerald-500/30', text: 'text-emerald-400', icon: <Package size={13} /> },
-  UPDATE_STATUS: { label: 'Statut', bg: 'bg-purple-500/10 border-purple-500/30', text: 'text-purple-400', icon: <Clock size={13} /> },
-  ADD_BLOCKER: { label: 'Blocage', bg: 'bg-rose-500/10 border-rose-500/30', text: 'text-rose-400', icon: <AlertTriangle size={13} /> },
-  LOG_PROGRESS: { label: 'Avancement', bg: 'bg-amber-500/10 border-amber-500/30', text: 'text-amber-400', icon: <Flame size={13} /> },
+const TYPE_BADGES: Record<string, { label: string; icon: string; bg: string; text: string; border: string }> = {
+  PROJET:    { label: 'Projet',    icon: '📁', bg: 'bg-indigo-500/15', text: 'text-indigo-400', border: 'border-indigo-500/30' },
+  TACHE:     { label: 'Tâche',     icon: '✅', bg: 'bg-blue-500/15',   text: 'text-blue-400',   border: 'border-blue-500/30' },
+  IDEE:      { label: 'Idée',      icon: '💡', bg: 'bg-amber-500/15',  text: 'text-amber-400',  border: 'border-amber-500/30' },
+  COMPOSANT: { label: 'Composant', icon: '⚙️', bg: 'bg-emerald-500/15',text: 'text-emerald-400',border: 'border-emerald-500/30' },
+  PROCEDURE: { label: 'Procédure', icon: '📋', bg: 'bg-pink-500/15',   text: 'text-pink-400',   border: 'border-pink-500/30' },
+  ETAPE:     { label: 'Étape',     icon: '🔹', bg: 'bg-cyan-500/15',   text: 'text-cyan-400',   border: 'border-cyan-500/30' },
 }
 
-const DISCIPLINE_LABELS: Record<DisciplineEnum | string, string> = {
-  ELECTRONIQUE_IOT: 'Électronique / IoT',
-  USINAGE_FAB: 'Usinage / Fab',
-  SYSTEME_AMENAGEMENT: 'Aménagement / 12V',
-  LOGISTIQUE_EVENT: 'Logistique / Perso',
-  AUTRE: 'Autre',
-}
+const SAMPLE_BRAINDUMP_NOTES = `Brain dump atelier & labo :
+
+Projet Station Solaire :
+- Acheter fusible MIDI 80A et porte-fusible sur Amazon (environ 25$)
+- Couper les câbles 16mm2 à longueur 1m20 (30 min)
+- Sertir les cosses M8 : bloqué par l'achat de la pince à sertir hydraulique
+- Idée : ajouter un afficheur OLED pour voir le courant en temps réel
+
+Projet Domotique ESP32 :
+- Flasher ESP32-S3 avec firmware ESPHome (15 min)
+- Vérifier capteurs température BME280 en stock`
 
 const SAMPLE_PROCEDURE_NOTES = `Procédure de fabrication PCB ESP32 Solaire :
 1. Couper la plaque de cuivre FR4 aux dimensions 100x80mm.
@@ -76,17 +86,19 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
   const [actions, setActions] = useState<NodeItemUpdate[]>([])
   const [nodesToCreate, setNodesToCreate] = useState<NodeToCreate[]>([])
   const [relationshipsToCreate, setRelationshipsToCreate] = useState<RelationshipToCreate[]>([])
-  const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set())
 
-  // Récupération des projets existants dans le store pour la clarification
-  const nodes = useAppStore((state) => state.nodes)
-  const existingProjects = React.useMemo(
+  const [selectedNodeIndices, setSelectedNodeIndices] = useState<Set<number>>(new Set())
+  const [selectedActionIndices, setSelectedActionIndices] = useState<Set<number>>(new Set())
+
+  // Projets existants pour clarification rapide
+  const storeNodes = useAppStore((state) => state.nodes)
+  const existingProjects = useMemo(
     () =>
-      nodes
+      storeNodes
         .filter((n) => n.data?.type === 'PROJET')
         .map((n) => String(n.data?.titre || ''))
         .filter(Boolean),
-    [nodes]
+    [storeNodes]
   )
 
   useEffect(() => {
@@ -113,9 +125,16 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
       const data = await parseScratchpad(rawText, overrideClarification || clarificationInput)
       setResult(data)
       setActions(data.actions || [])
-      setNodesToCreate(data.nodes || [])
+
+      const normalizedNodes = (data.nodes || []).map((n) => ({
+        ...n,
+        titre: n.titre || n.title || 'Sans titre',
+      }))
+      setNodesToCreate(normalizedNodes)
       setRelationshipsToCreate(data.relationships || [])
-      setSelectedIndices(new Set((data.actions || []).map((_, i) => i)))
+
+      setSelectedNodeIndices(new Set(normalizedNodes.map((_, i) => i)))
+      setSelectedActionIndices(new Set((data.actions || []).map((_, i) => i)))
 
       if (data.needs_clarification) {
         setStep('CLARIFICATION')
@@ -129,68 +148,89 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
     }
   }
 
-  const toggleSelectAction = (index: number) => {
-    const next = new Set(selectedIndices)
-    if (next.has(index)) {
-      next.delete(index)
-    } else {
-      next.add(index)
-    }
-    setSelectedIndices(next)
+  const toggleSelectNode = (index: number) => {
+    const next = new Set(selectedNodeIndices)
+    if (next.has(index)) next.delete(index)
+    else next.add(index)
+    setSelectedNodeIndices(next)
   }
 
-  const toggleSelectAll = () => {
-    if (selectedIndices.size === actions.length) {
-      setSelectedIndices(new Set())
+  const toggleSelectAllNodes = () => {
+    if (selectedNodeIndices.size === nodesToCreate.length) {
+      setSelectedNodeIndices(new Set())
     } else {
-      setSelectedIndices(new Set(actions.map((_, i) => i)))
+      setSelectedNodeIndices(new Set(nodesToCreate.map((_, i) => i)))
     }
   }
 
-  const handleActionChange = (index: number, field: keyof NodeItemUpdate, value: any) => {
-    const updated = [...actions]
+  const handleNodeChange = (index: number, field: keyof NodeToCreate, value: any) => {
+    const updated = [...nodesToCreate]
     updated[index] = { ...updated[index], [field]: value }
-    setActions(updated)
+    setNodesToCreate(updated)
   }
 
   const handleApply = async () => {
-    const selectedActions = actions.filter((_, i) => selectedIndices.has(i))
-    if (selectedActions.length === 0 && nodesToCreate.length === 0) {
-      setError('Aucune action ou procédure à appliquer.')
+    const selectedNodes = nodesToCreate.filter((_, i) => selectedNodeIndices.has(i))
+    const selectedActions = actions.filter((_, i) => selectedActionIndices.has(i))
+
+    if (selectedNodes.length === 0 && selectedActions.length === 0) {
+      setError('Aucun élément sélectionné à créer dans Neo4j.')
       return
     }
 
     setError(null)
     setIsApplying(true)
 
+    // Filtrer les relations reliant des nœuds qui ont été désélectionnés
+    const activeTempIds = new Set(selectedNodes.map((n) => n.temp_id).filter(Boolean))
+    const activeRelationships = relationshipsToCreate.filter(
+      (r) =>
+        (!r.source_temp_id || activeTempIds.has(r.source_temp_id)) &&
+        (!r.target_temp_id || activeTempIds.has(r.target_temp_id))
+    )
+
     try {
-      await applyScratchpadActions(selectedActions, nodesToCreate, relationshipsToCreate)
+      await applyScratchpadActions(
+        selectedActions,
+        selectedNodes,
+        activeRelationships,
+        result?.target_project_name
+      )
       onApplied()
       onClose()
     } catch (err: any) {
-      setError(formatErrorMessage(err, 'Erreur lors de l\'application.'))
+      setError(formatErrorMessage(err, 'Erreur lors de l\'application dans Neo4j.'))
     } finally {
       setIsApplying(false)
     }
   }
 
-  // Extraction du nœud racine procédure et des étapes pour affichage dans REVIEW
-  const rootProcedureNode = nodesToCreate.find((n) => n.type === 'PROCEDURE')
-  const stepNodes = nodesToCreate.filter((n) => n.type === 'ETAPE')
-  const projectRel = relationshipsToCreate.find((r) => r.rel_type === 'RATTACHÉ_À')
+  // Relations de type blocage et raccordement pour affichage
+  const blockedRelationships = relationshipsToCreate.filter(
+    (r) => r.rel_type === 'BLOQUEE_PAR' || (r.rel_type as string) === 'BLOQUÉE_PAR'
+  )
+
+  // Map temp_id -> Titre pour affichage des relations
+  const tempIdToTitleMap = useMemo(() => {
+    const map = new Map<string, string>()
+    nodesToCreate.forEach((n) => {
+      if (n.temp_id) map.set(n.temp_id, n.titre)
+    })
+    return map
+  }, [nodesToCreate])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in">
       <div
         className="w-full max-w-3xl rounded-2xl flex flex-col max-h-[90vh] overflow-hidden"
         style={{
-          background: 'rgba(15, 23, 42, 0.95)',
+          background: 'rgba(15, 23, 42, 0.96)',
           border: '1px solid #1e2d45',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8)',
         }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-sentinel-border/50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#1e2d45]">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
               <Sparkles size={18} />
@@ -198,20 +238,20 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
             <div>
               <h2 className="text-base font-bold text-white leading-tight flex items-center gap-2">
                 Daily Scratchpad
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-sentinel-accent/20 text-sentinel-accent font-semibold border border-sentinel-accent/30">
-                  Gemini AI Ops
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-semibold border border-blue-500/30">
+                  Brain Dump IA Gemini
                 </span>
               </h2>
-              <p className="text-xs text-sentinel-muted">
-                {step === 'INPUT' && 'Saisissez vos notes ou procédures brutes pour extraction automatique'}
-                {step === 'CLARIFICATION' && 'Le modèle nécessite une précision sur le projet cible'}
-                {step === 'REVIEW' && 'Vérifiez les actions et le graphe de procédure avant insertion Neo4j'}
+              <p className="text-xs text-slate-400">
+                {step === 'INPUT' && 'Collez votre brain dump ou procédure en vrac pour extraction automatique'}
+                {step === 'CLARIFICATION' && 'Le modèle demande une précision sur le projet cible'}
+                {step === 'REVIEW' && 'Vérifiez les projets, tâches, idées et dépendances avant injection Neo4j'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-sentinel-muted hover:text-white hover:bg-sentinel-border/40 transition-colors"
+            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
           >
             <X size={18} />
           </button>
@@ -228,32 +268,45 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
           </div>
         )}
 
-        {/* Corps modale */}
+        {/* Corps Modale */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {/* STEP 1: INPUT */}
           {step === 'INPUT' && (
             <div className="space-y-3">
-              <div className="flex justify-between items-center text-xs">
-                <label className="font-semibold text-sentinel-text">Notes ou Procédure brutes :</label>
-                <button
-                  type="button"
-                  onClick={() => setRawText(SAMPLE_PROCEDURE_NOTES)}
-                  className="text-sentinel-accent hover:underline flex items-center gap-1 text-[11px]"
-                >
-                  Exemple de procédure
-                </button>
+              <div className="flex justify-between items-center text-xs flex-wrap gap-2">
+                <label className="font-semibold text-slate-200">Notes en vrac ou Procédure (Brain Dump) :</label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRawText(SAMPLE_BRAINDUMP_NOTES)}
+                    className="text-amber-400 hover:underline flex items-center gap-1 text-[11px] font-medium"
+                  >
+                    ⚡ Exemple Brain Dump
+                  </button>
+                  <span className="text-slate-600">|</span>
+                  <button
+                    type="button"
+                    onClick={() => setRawText(SAMPLE_PROCEDURE_NOTES)}
+                    className="text-blue-400 hover:underline flex items-center gap-1 text-[11px] font-medium"
+                  >
+                    📋 Exemple Procédure
+                  </button>
+                </div>
               </div>
 
               <textarea
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
-                placeholder="Ex: Procédure d'assemblage batterie 12V LiFePO4: 1. Contrôler les tensions cellules. 2. Assembler les busbars..."
-                rows={9}
-                className="w-full p-4 rounded-xl bg-slate-900/90 border border-sentinel-border/60 text-white text-xs placeholder:text-sentinel-muted/60 focus:outline-none focus:border-sentinel-accent transition-all resize-none font-mono"
+                placeholder="Écrivez ou collez vos notes brutes en vrac (plusieurs projets, idées, achats, durées estimées, tâches bloquées par d'autres)... Tout est sauvegardé automatiquement !"
+                rows={10}
+                className="w-full p-4 rounded-xl bg-slate-900/90 border border-[#1e2d45] text-white text-xs placeholder:text-slate-500 focus:outline-none focus:border-amber-400 transition-all resize-none font-mono"
               />
 
-              <div className="flex items-center justify-between text-[11px] text-sentinel-muted">
-                <span>Raccourci clavier : <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">Ctrl+K</kbd></span>
+              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                <span className="flex items-center gap-1.5">
+                  <Lock size={12} className="text-emerald-400" />
+                  Sauvegarde automatique inconditionnelle en base (<code className="text-emerald-400">:LogEntry</code>)
+                </span>
                 <span>{rawText.length} caractères</span>
               </div>
             </div>
@@ -271,14 +324,13 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
               >
                 <div className="flex items-center gap-2 text-amber-400 font-bold text-sm">
                   <HelpCircle size={18} className="animate-pulse" />
-                  Précision requise : Projet cible non identifié
+                  Précision requise : Projet cible
                 </div>
                 <p className="text-xs text-slate-200 leading-relaxed font-medium">
                   {result?.clarification_question ||
-                    'À quel projet cette note ou procédure doit-elle être rattachée ?'}
+                    'À quel projet ces éléments doivent-ils être principalement associés ?'}
                 </p>
 
-                {/* Boutons de sélection rapide des projets existants */}
                 {existingProjects.length > 0 && (
                   <div className="space-y-1.5 pt-1">
                     <span className="text-[11px] text-slate-400 font-semibold flex items-center gap-1">
@@ -303,7 +355,6 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                   </div>
                 )}
 
-                {/* Champ de texte de réponse */}
                 <div className="space-y-1.5 pt-2">
                   <label className="text-[11px] text-slate-300 font-medium">
                     Saisissez ou modifiez le nom du projet :
@@ -312,7 +363,7 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                     type="text"
                     value={clarificationInput}
                     onChange={(e) => setClarificationInput(e.target.value)}
-                    placeholder="Ex: Projet Airstream, Station Solaire..."
+                    placeholder="Ex: Station Solaire, Domotique..."
                     className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-amber-200 text-xs focus:outline-none focus:border-amber-400"
                   />
                 </div>
@@ -323,7 +374,7 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
           {/* STEP 3: REVIEW */}
           {step === 'REVIEW' && (
             <div className="space-y-5">
-              {/* Executive Summary / Sitrep */}
+              {/* Résumé Exécutif */}
               {result?.sitrep_summary && (
                 <div
                   className="p-4 rounded-xl space-y-1.5"
@@ -333,7 +384,7 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                   }}
                 >
                   <div className="text-xs font-semibold text-blue-400 flex items-center gap-1.5">
-                    <Sparkles size={14} /> Résumé Exécutif (Sitrep)
+                    <Sparkles size={14} /> Résumé de l'analyse (Sitrep)
                   </div>
                   <p className="text-xs text-slate-200 leading-relaxed italic">
                     "{result.sitrep_summary}"
@@ -341,93 +392,35 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                 </div>
               )}
 
-              {/* SECTION PROCÉDURE GENEREE */}
-              {rootProcedureNode && (
-                <div className="p-4 rounded-xl bg-slate-900/90 border border-pink-500/40 space-y-3">
-                  <div className="flex items-center justify-between border-b border-pink-500/20 pb-2.5">
-                    <div className="flex items-center gap-2">
-                      <span className="p-1.5 rounded-lg bg-pink-500/20 text-pink-400 border border-pink-500/30">
-                        <Workflow size={16} />
-                      </span>
-                      <div>
-                        <div className="text-xs font-bold text-white flex items-center gap-2">
-                          Procédure : {rootProcedureNode.title}
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 font-semibold border border-pink-500/30">
-                            PROCÉDURE
-                          </span>
-                        </div>
-                        {projectRel?.target_project && (
-                          <div className="text-[11px] text-slate-400 flex items-center gap-1">
-                            Rattaché au projet :{' '}
-                            <span className="text-amber-300 font-semibold">{projectRel.target_project}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <span className="text-xs text-cyan-400 font-semibold bg-cyan-950/60 px-2.5 py-1 rounded-lg border border-cyan-500/30">
-                      {stepNodes.length} Étapes séquentielles
-                    </span>
-                  </div>
-
-                  {/* Séquence des Étapes */}
-                  <div className="space-y-2 pt-1">
-                    <div className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
-                      <Layers size={13} className="text-cyan-400" /> Pipeline des étapes (:CONTIENT_ÉTAPE & :SUIVIE_DE) :
-                    </div>
-
-                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                      {stepNodes.map((st, i) => (
-                        <div key={i} className="flex items-center gap-2">
-                          <div className="flex-1 p-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/30 text-xs flex items-center justify-between">
-                            <span className="font-medium text-cyan-200">
-                              <span className="text-cyan-400 font-bold mr-2">Étape {i + 1} :</span>
-                              {st.title}
-                            </span>
-                            {st.notes && (
-                              <span className="text-[10px] text-slate-400 italic max-w-[200px] truncate">
-                                {st.notes}
-                              </span>
-                            )}
-                          </div>
-                          {i < stepNodes.length - 1 && (
-                            <ArrowRight size={14} className="text-cyan-400 shrink-0" />
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* LISTE DES ACTIONS SEPAREES */}
-              {actions.length > 0 && (
+              {/* LISTE DES NŒUDS EXTRAITS (BRAIN DUMP) */}
+              {nodesToCreate.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-white flex items-center gap-2">
-                      <ListTodo size={14} className="text-sentinel-accent" />
-                      Actions extraites ({selectedIndices.size} / {actions.length} sélectionnées)
+                      <ListTodo size={14} className="text-emerald-400" />
+                      Éléments extraits ({selectedNodeIndices.size} / {nodesToCreate.length} sélectionnés)
                     </span>
                     <button
                       type="button"
-                      onClick={toggleSelectAll}
-                      className="text-xs text-sentinel-accent hover:underline text-[11px]"
+                      onClick={toggleSelectAllNodes}
+                      className="text-xs text-blue-400 hover:underline text-[11px]"
                     >
-                      {selectedIndices.size === actions.length ? 'Tout désélectionner' : 'Tout sélectionner'}
+                      {selectedNodeIndices.size === nodesToCreate.length ? 'Tout désélectionner' : 'Tout sélectionner'}
                     </button>
                   </div>
 
-                  <div className="space-y-3 max-h-[40vh] overflow-y-auto pr-1">
-                    {actions.map((act, idx) => {
-                      const isChecked = selectedIndices.has(idx)
-                      const meta = ACTION_TYPE_LABELS[act.action_type] || ACTION_TYPE_LABELS.CREATE_TASK
+                  <div className="space-y-2.5 max-h-[42vh] overflow-y-auto pr-1">
+                    {nodesToCreate.map((node, idx) => {
+                      const isChecked = selectedNodeIndices.has(idx)
+                      const badge = TYPE_BADGES[node.type] || TYPE_BADGES.TACHE
 
                       return (
                         <div
-                          key={idx}
-                          className={`p-3.5 rounded-xl border transition-all space-y-2.5 ${
+                          key={node.temp_id || idx}
+                          className={`p-3 rounded-xl border transition-all space-y-2 ${
                             isChecked
-                              ? 'bg-slate-900/90 border-sentinel-border'
-                              : 'bg-slate-950/50 border-slate-800/60 opacity-60'
+                              ? 'bg-slate-900/90 border-[#1e2d45]'
+                              : 'bg-slate-950/40 border-slate-800/40 opacity-50'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -435,26 +428,36 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                               <input
                                 type="checkbox"
                                 checked={isChecked}
-                                onChange={() => toggleSelectAction(idx)}
-                                className="w-4 h-4 rounded border-slate-700 bg-slate-800 text-sentinel-accent focus:ring-0 cursor-pointer"
+                                onChange={() => toggleSelectNode(idx)}
+                                className="w-4 h-4 rounded border-slate-700 bg-slate-800 text-blue-500 focus:ring-0 cursor-pointer"
                               />
                               <span
-                                className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border font-semibold ${meta.bg} ${meta.text}`}
+                                className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border font-semibold ${badge.bg} ${badge.text} ${badge.border}`}
                               >
-                                {meta.icon} {meta.label}
+                                <span>{badge.icon}</span> {badge.label}
                               </span>
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-medium">
-                                {DISCIPLINE_LABELS[act.discipline] || act.discipline}
-                              </span>
+
+                              {node.temps_estime_h != null && (
+                                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 font-semibold font-mono">
+                                  <Clock size={10} /> {node.temps_estime_h}h
+                                </span>
+                              )}
+
+                              {node.cout_estime != null && (
+                                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-semibold font-mono">
+                                  <DollarSign size={10} /> {node.cout_estime}$
+                                </span>
+                              )}
                             </div>
 
-                            <div className="flex items-center gap-1 text-xs">
-                              <span className="text-sentinel-muted text-[11px]">Projet:</span>
+                            <div className="flex items-center gap-1.5 text-xs">
+                              <span className="text-slate-400 text-[11px]">Projet:</span>
                               <input
                                 type="text"
-                                value={act.target_project}
-                                onChange={(e) => handleActionChange(idx, 'target_project', e.target.value)}
-                                className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-300 font-semibold text-xs focus:outline-none focus:border-amber-400"
+                                value={node.target_project || ''}
+                                onChange={(e) => handleNodeChange(idx, 'target_project', e.target.value)}
+                                placeholder="Général"
+                                className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-300 font-semibold text-xs focus:outline-none focus:border-amber-400 w-32"
                               />
                             </div>
                           </div>
@@ -462,22 +465,51 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                             <input
                               type="text"
-                              value={act.title}
-                              onChange={(e) => handleActionChange(idx, 'title', e.target.value)}
-                              placeholder="Titre de l'action..."
-                              className="md:col-span-3 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-white text-xs focus:outline-none focus:border-sentinel-accent"
+                              value={node.titre}
+                              onChange={(e) => handleNodeChange(idx, 'titre', e.target.value)}
+                              placeholder="Titre de l'élément..."
+                              className="md:col-span-3 px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-white text-xs focus:outline-none focus:border-blue-400"
                             />
                             <select
-                              value={act.status || 'A_FAIRE'}
-                              onChange={(e) => handleActionChange(idx, 'status', e.target.value)}
-                              className="px-2 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-sentinel-text text-xs focus:outline-none focus:border-sentinel-accent"
+                              value={node.statut || 'A_FAIRE'}
+                              onChange={(e) => handleNodeChange(idx, 'statut', e.target.value)}
+                              className="px-2 py-1 rounded-lg bg-slate-800/80 border border-slate-700/80 text-slate-200 text-xs focus:outline-none focus:border-blue-400"
                             >
                               <option value="A_FAIRE">À FAIRE</option>
                               <option value="EN_COURS">EN COURS</option>
                               <option value="TERMINE">TERMINÉ</option>
-                              <option value="BLOQUE">BLOQUÉ</option>
+                              <option value="BLOQUE">BLOQUÉ 🔒</option>
+                              <option value="BACKLOG">BACKLOG</option>
                             </select>
                           </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* DÉPENDANCES DÉTECTÉES */}
+              {blockedRelationships.length > 0 && (
+                <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2">
+                  <div className="text-xs font-bold text-rose-300 flex items-center gap-1.5">
+                    <Lock size={13} className="text-rose-400" />
+                    Dépendances & Blocages détectés ({blockedRelationships.length}) :
+                  </div>
+                  <div className="space-y-1.5">
+                    {blockedRelationships.map((r, i) => {
+                      const srcTitle = tempIdToTitleMap.get(r.source_temp_id || '') || r.source_temp_id || 'Tâche'
+                      const tgtTitle = tempIdToTitleMap.get(r.target_temp_id || '') || r.target_temp_id || 'Bloqueur'
+                      return (
+                        <div
+                          key={i}
+                          className="flex items-center gap-2 text-xs bg-slate-900/80 p-2 rounded-lg border border-rose-500/20"
+                        >
+                          <span className="font-semibold text-slate-200">{srcTitle}</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold border border-rose-500/30">
+                            BLOQUÉE PAR 🔒
+                          </span>
+                          <span className="font-semibold text-rose-300">{tgtTitle}</span>
                         </div>
                       )
                     })}
@@ -489,14 +521,14 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-sentinel-border/50 bg-slate-900/60">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-[#1e2d45] bg-slate-900/80">
           {step === 'CLARIFICATION' ? (
             <>
               <button
                 type="button"
                 onClick={() => setStep('INPUT')}
                 disabled={isAnalyzing}
-                className="btn-ghost px-4 py-2 text-xs flex items-center gap-1.5 text-sentinel-muted hover:text-white"
+                className="btn-ghost px-4 py-2 text-xs flex items-center gap-1.5 text-slate-400 hover:text-white"
               >
                 <ArrowLeft size={14} /> Modifier les notes
               </button>
@@ -504,7 +536,7 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                 type="button"
                 onClick={() => handleAnalyze()}
                 disabled={isAnalyzing || !clarificationInput.trim()}
-                className="btn-primary px-5 py-2 text-xs font-semibold flex items-center gap-2 shadow-lg shadow-amber-500/20 bg-gradient-to-r from-amber-500 to-orange-600 border-none hover:from-amber-400 hover:to-orange-550 text-white"
+                className="btn-primary px-5 py-2 text-xs font-semibold flex items-center gap-2 shadow-lg shadow-amber-500/20 bg-gradient-to-r from-amber-500 to-orange-600 border-none hover:from-amber-400 hover:to-orange-500 text-white"
               >
                 {isAnalyzing ? (
                   <>
@@ -523,7 +555,7 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                 type="button"
                 onClick={() => setStep('INPUT')}
                 disabled={isApplying}
-                className="btn-ghost px-4 py-2 text-xs flex items-center gap-1.5 text-sentinel-muted hover:text-white"
+                className="btn-ghost px-4 py-2 text-xs flex items-center gap-1.5 text-slate-400 hover:text-white"
               >
                 <ArrowLeft size={14} /> Modifier les notes
               </button>
@@ -532,7 +564,7 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                 <button
                   type="button"
                   onClick={onClose}
-                  className="btn-ghost px-4 py-2 text-xs text-sentinel-muted"
+                  className="btn-ghost px-4 py-2 text-xs text-slate-400"
                 >
                   Annuler
                 </button>
@@ -540,15 +572,15 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                   type="button"
                   onClick={handleApply}
                   disabled={isApplying}
-                  className="btn-primary px-5 py-2 text-xs font-semibold flex items-center gap-2 shadow-lg shadow-blue-500/20"
+                  className="btn-primary px-5 py-2 text-xs font-semibold flex items-center gap-2 shadow-lg shadow-emerald-500/20 bg-emerald-600 hover:bg-emerald-500 text-white"
                 >
                   {isApplying ? (
                     <>
-                      <Loader2 size={14} className="animate-spin" /> Application dans Neo4j...
+                      <Loader2 size={14} className="animate-spin" /> Injection dans Neo4j...
                     </>
                   ) : (
                     <>
-                      <Check size={14} /> Appliquer dans Neo4j
+                      <Check size={14} /> Injecter dans Neo4j
                     </>
                   )}
                 </button>
@@ -560,7 +592,7 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                 type="button"
                 onClick={onClose}
                 disabled={isAnalyzing}
-                className="btn-ghost px-4 py-2 text-xs text-sentinel-muted"
+                className="btn-ghost px-4 py-2 text-xs text-slate-400"
               >
                 Annuler
               </button>
@@ -569,7 +601,7 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                 type="button"
                 onClick={() => handleAnalyze()}
                 disabled={isAnalyzing || !rawText.trim()}
-                className="btn-primary px-5 py-2 text-xs font-semibold flex items-center gap-2 shadow-lg shadow-amber-500/20 bg-gradient-to-r from-amber-500 to-orange-600 border-none hover:from-amber-400 hover:to-orange-550 text-white"
+                className="btn-primary px-5 py-2 text-xs font-semibold flex items-center gap-2 shadow-lg shadow-amber-500/20 bg-gradient-to-r from-amber-500 to-orange-600 border-none hover:from-amber-400 hover:to-orange-500 text-white"
               >
                 {isAnalyzing ? (
                   <>
@@ -577,7 +609,7 @@ export default function ScratchpadModal({ isOpen, onClose, onApplied }: Scratchp
                   </>
                 ) : (
                   <>
-                    <Sparkles size={14} /> Analyser avec Gemini ⚡
+                    <Sparkles size={14} /> Analyser le Brain Dump ⚡
                   </>
                 )}
               </button>

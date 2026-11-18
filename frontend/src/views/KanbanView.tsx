@@ -182,6 +182,12 @@ export default function KanbanView() {
         {/* Action Controls & Navigation Switcher */}
         <div className="flex items-center gap-2">
           <button
+            onClick={() => navigate('/list')}
+            className="btn-ghost text-xs px-3 py-1.5 flex items-center gap-1.5 text-emerald-400 hover:text-white border border-emerald-500/30 rounded-lg"
+          >
+            <Layers size={13} /> Vue Liste
+          </button>
+          <button
             onClick={() => navigate('/gantt')}
             className="btn-ghost text-xs px-3 py-1.5 flex items-center gap-1.5 text-purple-400 hover:text-white border border-purple-500/30 rounded-lg"
           >

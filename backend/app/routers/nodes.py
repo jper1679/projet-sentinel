@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
+from pydantic import BaseModel
 from neo4j import AsyncSession
 
 from app.auth.dependencies import CurrentUser, UserOrAdmin

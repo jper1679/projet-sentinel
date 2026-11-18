@@ -1,3 +1,4 @@
+import uuid
 from enum import Enum
 from typing import List, Optional
 from pydantic import BaseModel, Field
@@ -36,18 +37,22 @@ class ExecutionModeEnum(str, Enum):
 
 
 class NodeToCreate(BaseModel):
-    temp_id: str = Field(description="Identifiant temporaire pour construire les liens (ex: 'proc_root', 'step_1')")
-    type: str = Field(description="'PROCEDURE', 'ETAPE', 'TACHE', 'LOG', 'COMPOSANT'")
-    titre: str
-    description: Optional[str] = None
+    temp_id: str = Field(default_factory=lambda: str(uuid.uuid4()), description="Identifiant temporaire pour construire les liens (ex: 'proj_1', 'task_1', 'proc_root', 'step_1')")
+    type: str = Field(default="TACHE", description="'PROJET', 'TACHE', 'IDEE', 'COMPOSANT', 'PROCEDURE', 'ETAPE'")
+    titre: str = Field(..., description="Titre ou libellé concis du nœud")
+    description: Optional[str] = Field(default=None, description="Description ou détails contextuels")
     ordre: Optional[int] = None
     statut: Optional[str] = "A_FAIRE"
+    priorite: Optional[str] = "NORMALE"
+    temps_estime_h: Optional[float] = Field(default=None, description="Estimation de durée en heures (ex: 0.25 pour 15min, 0.5 pour 30min, 1.0, 2.0...)")
+    cout_estime: Optional[float] = Field(default=None, description="Coût estimé en $ si achat ou matériel")
+    target_project: Optional[str] = Field(default=None, description="Nom du projet parent (existant ou nouveau) auquel ce nœud se rattache")
 
 
 class RelationshipToCreate(BaseModel):
-    source_temp_id: str
-    target_temp_id: str
-    rel_type: str = Field(description="'CONTIENT_ÉTAPE', 'BLOQUÉE_PAR', 'SUIVIE_DE', 'RATTACHÉ_À', 'DOCUMENTE'")
+    source_temp_id: str = Field(description="temp_id du nœud source")
+    target_temp_id: str = Field(description="temp_id du nœud cible")
+    rel_type: str = Field(default="LIE_A", description="'BLOQUEE_PAR', 'EXECUTE_AVANT', 'RATTACHE_A', 'SUIVIE_DE', 'CONTIENT_ETAPE', 'LIE_A'")
 
 
 class IngestionAnalysisResult(BaseModel):

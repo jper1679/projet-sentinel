@@ -213,6 +213,12 @@ export default function GanttView() {
           >
             <CheckCircle2 size={14} className="text-blue-400" /> Kanban Jira
           </button>
+          <button
+            onClick={() => navigate('/list')}
+            className="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white bg-[#1e2d45]/50 hover:bg-[#1e2d45] px-3 py-1.5 rounded-lg border border-slate-700/50 transition-colors"
+          >
+            <Layers size={14} className="text-emerald-400" /> Vue Liste
+          </button>
           <div className="h-4 w-[1px] bg-slate-700" />
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-purple-500/20 text-purple-400 border border-purple-500/30">

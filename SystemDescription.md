@@ -42,12 +42,14 @@ Une vue chronologique et visuelle d'ordonnancement d'exécution des tâches :
 ---
 
 ## 4. Ingestion IA Scratchpad (Daily Scratchpad — Gemini AI Ops)
-Module d'analyse automatique des notes brutes quotidiennes et procédures piloté par l'IA Gemini 3.6 Flash :
+Module d'analyse automatique des notes brutes et procédures piloté par l'IA Gemini 3.6 Flash :
 - **Bouton & Raccourci Clavier** : Bouton `⚡ Scratchpad` dans la barre d'outils et déclencheur global `Ctrl+K`.
-- **Saisie Brute (Input Mode)** : Zone de texte libre permettant de coller/saisir les faits marquants, achats, avancements ou procédures complètes.
-- **Dialogue Clarifiant Sans Devinette (Clarification Mode)** : Si l'IA détecte qu'aucun projet cible n'est explicitement spécifié ou qu'une ambiguïté existe, l'agent suspend l'ingestion et déclenche un encadré interactif de clarification demandant à l'utilisateur de préciser le projet.
-- **Génération de Procédures & Étapes (Graph Generator)** : Extraction automatique de nœuds racines `:PROCEDURE`, d'étapes ordonnées `:ETAPE` et des liaisons Neo4j (`:CONTIENT_ÉTAPE`, `:SUIVIE_DE`, `:RATTACHÉ_À`).
-- **Mode Révision Interactif (Review Mode)** : Visualisateur de pipeline d'étapes avec cartes d'actions avant commit dans Neo4j.
+- **Mode "Brain Dump en vrac" Multi-Projets** : Accepte un flux de texte libre chaotique mélangeant plusieurs projets simultanés, idées, tâches à exécuter et achats/composants. L'IA extrait et normalise automatiquement les projets parents, associe chaque tâche au bon projet via `RATTACHÉ_À`, détecte les durées estimées (`temps_estime_h`) et les coûts prévisionnels (`cout_estime`).
+- **Détection Automatique des Blocages (`BLOQUÉE_PAR`)** : Identifie les contraintes matérielles ou d'ordonnancement ("impossible de faire X tant que Y n'est pas reçu/fait") et relie les nœuds correspondants dans Neo4j.
+- **Garantie Zéro Perte de Données (`:LogEntry`)** : Enregistrement inconditionnel et instantané du texte brut saisi dans un nœud `:LogEntry` avec horodatage avant même le traitement LLM. Aucun incident réseau ou plantage d'API ne peut causer de perte de données.
+- **Dialogue Clarifiant Sans Devinette (Clarification Mode)** : Si une ambiguïté bloquante totale empêche de rattacher les notes, l'agent suspend l'ingestion et déclenche un encadré interactif de clarification avec boutons rapides vers les projets existants.
+- **Génération de Procédures Séquentielles** : Si le texte décrit une procédure ou un protocole d'atelier ordonné, extraction automatique de la racine `:PROCEDURE`, des étapes ordonnées `:ETAPE` et des liaisons Neo4j (`:CONTIENT_ÉTAPE`, `:SUIVIE_DE`).
+- **Mode Révision Interactif (Review Mode)** : Visualisateur détaillé des éléments extraits avec sélection/désélection, modification directe des titres/projets/durées et prévisualisation explicite des blocages détectés avant injection dans Neo4j.
 
 ---
 
@@ -59,26 +61,40 @@ Lorsqu'un nœud est simplement sélectionné sur le canevas :
 
 ---
 
-## 6. Vue Liste (Task List View)
-Une vue alternative permettant de consulter et filtrer les nœuds sous forme de tableau.
+## 6. Vue Tableau & Liste des Tâches (`/list`)
+Une vue opérationnelle tabulaire conçue pour la sélection et l'exécution rapide d'actions :
+- **Filtre rapide "⚡ Actionnable maintenant"** : Masque instantanément toutes les tâches terminées ou bloquées par une dépendance `BLOQUÉE_PAR` (ou `EXECUTE_AVANT`) vers un nœud dont le statut n'est pas encore `TERMINE`. Permet de voir immédiatement ce qui peut être commencé sans blocage.
+- **Filtre par Durée Estimée** : Sélecteur contextuel de temps disponible (`⚡ Express < 30 min`, `⏱️ Courte ≤ 1h`, `⏳ Moyenne 1h+`, `🏋️ Projet 4h+`, `❓ Non estimée`) pour choisir une tâche adaptée au créneau horaire disponible.
+- **Badges d'état et de blocage** : Indicateurs visuels directs dans les lignes du tableau (`⚡ Prêt à faire`, `🔒 Bloqué par [Nom]`, `✅ Terminé`).
+- **Filtres combinés** : Recherche textuelle instantanée, filtres par type (`Idée`, `Tâche`, `Projet`, `Composant`, `Procédure`, `Étape`) et par statut Jira (`Backlog`, `À faire`, `En cours`, `Terminé`, `Bloqué 🔒`).
+- **Édition directe en ligne** : Changement immédiat du statut via menu déroulant et raccourci direct vers la fiche complète Jira.
 
 ---
 
-## 7. Authentification & Sécurité
+## 7. Vue Tableau Kanban Jira (`/kanban`)
+Un tableau agile interactif pour le suivi et la gestion du flux de travail :
+- **Colonnes par statut Jira** : Visualisation en colonnes (`Backlog`, `À faire`, `En cours`, `Terminé`, `Bloqué 🔒`).
+- **Cartes riches** : Affichage des clés `SENT-id`, types, priorités, temps estimé et coûts.
+- **Création rapide directe** : Formulaire d'ajout immédiat de tâche dans une colonne donnée.
+- **Navigation fluide** : Basculement direct en un clic vers la Carte Mentale, la Vue Liste ou le Gantt.
+
+---
+
+## 8. Authentification & Sécurité
 - **Connexion utilisateur** : Écran de login sécurisé par jetons JWT.
 - **Gestion des rôles (RBAC)** : Différenciation des droits (Admin, Éditeur, Lecteur).
 - **Gestion de session** : Déconnexion rapide et persistance de l'état utilisateur via Zustand.
 
 ---
 
-## 8. Persistance des Données & Migration Zéro Perte
+## 9. Persistance des Données & Migration Zéro Perte
 - **Garantie de persistance lors des déploiements** : Conservation stricte des volumes Docker Neo4j (`neo4j_data`) lors des mises à jour NAS sans aucune purge.
 - **Sauvegarde pré-déploiement automatisée** : Export automatique d'instantanés Cypher/JSON avant toute opération d'arrêt de conteneurs dans `deploy_nas.py`.
 - **Migrations idempotentes au démarrage** : Module `migration.py` qui applique les contraintes, index et valeurs par défaut aux nœuds et relations existants sans altérer les données saisies.
 
 ---
 
-## 9. Agent Autonome de Maintenance GitHub & Bot Discord
+## 10. Agent Autonome de Maintenance GitHub & Bot Discord
 - **Intégration Outils GitHub (`PyGithub`)** : Lecture et recherche dans le dépôt, proposition de PR.
 - **Règles de Sécurité** : Création systématique de branche dédiée et ouverture de Pull Request.
 - **Passerelle Bot Discord (`@SentinelBot` / Brad)** : Écouteur Discord avec limitation de débit à 5 RPM.
@@ -86,7 +102,7 @@ Une vue alternative permettant de consulter et filtrer les nœuds sous forme de 
 
 ---
 
-## 10. Infrastructure & Backend
+## 11. Infrastructure & Backend
 - **Base de données Graphe** : Neo4j 5.21 Community.
 - **API REST FastAPI & Agents IA** : Services web Python 3.11 avec Swagger/OpenAPI (`/docs`).
 - **Déploiement Docker & Nginx** : Architecture conteneurisée sur NAS XPEnology.

@@ -4,6 +4,8 @@ import LoginView from '@/views/LoginView'
 import MindmapBoard from '@/views/MindmapBoard'
 import NodeDetailView from '@/views/NodeDetailView'
 import GanttView from '@/views/GanttView'
+import KanbanView from '@/views/KanbanView'
+import TaskListView from '@/views/TaskListView'
 
 /**
  * Route protégée : redirige vers /login si non authentifié.
@@ -39,6 +41,22 @@ export default function App() {
           element={
             <PrivateRoute>
               <GanttView />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/kanban"
+          element={
+            <PrivateRoute>
+              <KanbanView />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/list"
+          element={
+            <PrivateRoute>
+              <TaskListView />
             </PrivateRoute>
           }
         />

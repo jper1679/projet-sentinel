@@ -16,7 +16,7 @@ from app.auth.dependencies import CurrentUser
 from app.config import get_settings
 from app.database.connection import get_session
 from app.database.queries import run_query, run_single
-from app.agents.ops_agent import PROCEDURE_SYSTEM_PROMPT
+from app.agents.ops_agent import PROCEDURE_SYSTEM_PROMPT, build_ingestion_system_prompt
 from app.schemas.agent import (
     IngestionAnalysisResult,
     ScratchpadApplyRequest,
@@ -50,6 +50,42 @@ def _normalize_statut(val: str | None) -> str:
     return "A_FAIRE"
 
 
+def _normalize_type(val: str | None) -> str:
+    if not val:
+        return "TACHE"
+    v = val.upper().strip()
+    if v in ("PROJET", "PROJECT"):
+        return "PROJET"
+    if v in ("IDEE", "IDEA"):
+        return "IDEE"
+    if v in ("COMPOSANT", "PART", "MATERIEL", "ACHAT", "STOCK"):
+        return "COMPOSANT"
+    if v in ("PROCEDURE",):
+        return "PROCEDURE"
+    if v in ("ETAPE", "STEP"):
+        return "ETAPE"
+    return "TACHE"
+
+
+def _normalize_rel_type(val: str | None) -> str:
+    if not val:
+        return "LIE_A"
+    v = val.upper().replace("É", "E").replace("À", "A").replace(" ", "_").strip()
+    if "BLOQ" in v:
+        return "BLOQUEE_PAR"
+    if "AVANT" in v or "PRECE" in v:
+        return "EXECUTE_AVANT"
+    if "RATTACH" in v or "PROJET" in v or "PARENT" in v:
+        return "RATTACHE_A"
+    if "SUIV" in v:
+        return "SUIVIE_DE"
+    if "CONTIENT" in v or "ETAPE" in v:
+        return "CONTIENT_ETAPE"
+    if "ASSIG" in v:
+        return "ASSIGNE_A"
+    return "LIE_A"
+
+
 # ------------------------------------------------------------------------------
 # POST /api/agent/parse — Analyser des notes brutes ou procédures avec Gemini
 # ------------------------------------------------------------------------------
@@ -70,6 +106,31 @@ async def parse_scratchpad(
             detail="La clé API Gemini n'est pas configurée (GEMINI_API_KEY).",
         )
 
+    # 0. Sauvegarde systématique du texte brut dans un nœud :LogEntry (Zéro perte de données)
+    now = datetime.now(timezone.utc).isoformat()
+    log_id = str(uuid.uuid4())
+    try:
+        await session.run(
+            """
+            CREATE (l:LogEntry {
+                id: $id,
+                raw_text: $raw_text,
+                clarification_response: $clarification_response,
+                source: 'SCRATCHPAD_BRAINDUMP',
+                created_at: $now
+            })
+            """,
+            {
+                "id": log_id,
+                "raw_text": body.raw_text,
+                "clarification_response": body.clarification_response or "",
+                "now": now,
+            },
+        )
+        logger.info("Raw scratchpad text saved into :LogEntry", log_id=log_id)
+    except Exception as log_err:
+        logger.warning("Could not persist raw scratchpad to :LogEntry", error=str(log_err))
+
     # 1. Récupérer les projets existants dans Neo4j
     records = await run_query(
         session,
@@ -81,14 +142,14 @@ async def parse_scratchpad(
         LIMIT 100
         """,
     )
-    
+
     projects_context = []
     for r in records:
         projects_context.append(f"- [PROJET] {r.get('titre')} (statut: {r.get('statut')})")
-    
+
     context_str = "\n".join(projects_context) if projects_context else "Aucun projet existant dans le système."
 
-    system_instruction = PROCEDURE_SYSTEM_PROMPT.format(context_projects_str=context_str)
+    system_instruction = build_ingestion_system_prompt(context_str)
 
     # Construire le prompt avec précision optionnelle de l'utilisateur
     if body.clarification_response and body.clarification_response.strip():
@@ -104,12 +165,11 @@ async def parse_scratchpad(
         from google.genai import types
 
         client = genai.Client(api_key=api_key)
-        
+
         response = None
         for model_name in ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-flash-latest"]:
-
             try:
-                logger.info("Calling Gemini model for procedure parse", model=model_name)
+                logger.info("Calling Gemini model for scratchpad brain dump parse", model=model_name)
                 response = client.models.generate_content(
                     model=model_name,
                     contents=prompt,
@@ -129,15 +189,54 @@ async def parse_scratchpad(
         if not response:
             raise RuntimeError("Aucun modèle Gemini n'a pu traiter la demande.")
 
+        parsed_data: IngestionAnalysisResult
         if hasattr(response, "parsed") and isinstance(response.parsed, IngestionAnalysisResult):
-            return response.parsed
+            parsed_data = response.parsed
         elif hasattr(response, "text") and response.text:
-            return IngestionAnalysisResult.model_validate_json(response.text)
+            parsed_data = IngestionAnalysisResult.model_validate_json(response.text)
         else:
             raise ValueError("Réponse vide ou invalide reçue de Gemini.")
 
+        # Normaliser les nœuds et les relations
+        for node in parsed_data.nodes:
+            if not node.temp_id:
+                node.temp_id = str(uuid.uuid4())
+            node.type = _normalize_type(node.type)
+            node.statut = _normalize_statut(node.statut)
+            if not node.priorite:
+                node.priorite = "NORMALE"
+
+        for rel in parsed_data.relationships:
+            rel.rel_type = _normalize_rel_type(rel.rel_type)
+
+        # Si le modèle a produit des actions mais pas de nœuds, convertir en nœuds
+        if parsed_data.actions and not parsed_data.nodes:
+            for idx, act in enumerate(parsed_data.actions):
+                t_id = f"act_{idx+1}"
+                act_type = "COMPOSANT" if act.action_type == ActionTypeEnum.PROCUREMENT_ITEM else "TACHE"
+                desc_parts = []
+                if act.part_details:
+                    desc_parts.append(f"Détails : {act.part_details}")
+                if act.supplier:
+                    desc_parts.append(f"Fournisseur : {act.supplier}")
+                if act.notes:
+                    desc_parts.append(f"Notes : {act.notes}")
+
+                parsed_data.nodes.append(
+                    NodeToCreate(
+                        temp_id=t_id,
+                        type=act_type,
+                        titre=act.title,
+                        description="\n".join(desc_parts),
+                        statut=_normalize_statut(act.status),
+                        target_project=act.target_project,
+                    )
+                )
+
+        return parsed_data
+
     except Exception as e:
-        logger.error("Failed to parse procedure with Gemini", error=str(e))
+        logger.error("Failed to parse scratchpad with Gemini", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Erreur d'analyse Gemini : {str(e)}",
@@ -163,62 +262,134 @@ async def apply_scratchpad_actions(
     created_links_count = 0
 
     temp_id_map: dict[str, str] = {}
+    project_pos_map: dict[str, tuple[float, float]] = {}
 
-    # 1. Traitement des nœuds de procédure et étapes (mode graph)
+    # 1. Traitement des nœuds (Mode Graph / Brain Dump)
     if body.nodes:
-        target_proj_name = (body.target_project_name or "Projet Général").strip()
-        target_proj_id = str(uuid.uuid4())
-
-        # Créer/Retrouver le projet cible
-        proj_record = await run_single(
+        # Trouver les coordonnées max pour placer les nouveaux blocs sans collision
+        bounds = await run_single(
             session,
             """
-            MERGE (p:Item {titre: $titre})
-            ON CREATE SET 
-                p.id = $proj_id,
-                p.type = 'PROJET',
-                p.statut = 'EN_COURS',
-                p.priorite = 'NORMALE',
-                p.description = $proj_desc,
-                p.pos_x = 0.0,
-                p.pos_y = 0.0,
-                p.created_at = $now,
-                p.updated_at = $now
-            ON MATCH SET
-                p.id = coalesce(p.id, $proj_id),
-                p.updated_at = $now
-            RETURN p.id AS id, p.pos_x AS pos_x, p.pos_y AS pos_y
-            """,
-            {
-                "titre": target_proj_name,
-                "proj_id": target_proj_id,
-                "proj_desc": f"Projet {target_proj_name}",
-                "now": now,
-            },
+            MATCH (i:Item)
+            RETURN coalesce(max(i.pos_x), 0.0) AS max_x, coalesce(max(i.pos_y), 0.0) AS max_y
+            """
         )
-        real_proj_id = proj_record["id"] if (proj_record and proj_record.get("id")) else target_proj_id
-        base_x = proj_record.get("pos_x", 0.0) if proj_record else 0.0
-        base_y = proj_record.get("pos_y", 0.0) if proj_record else 0.0
+        base_canvas_x = (bounds.get("max_x", 0.0) if bounds else 0.0) + 250.0
+        base_canvas_y = 100.0
 
-        temp_id_map["target_project"] = real_proj_id
-        temp_id_map["proj_root"] = real_proj_id
+        # Identifier et créer/fusionner les projets d'abord
+        project_nodes = [n for n in body.nodes if _normalize_type(n.type) == "PROJET"]
+        non_project_nodes = [n for n in body.nodes if _normalize_type(n.type) != "PROJET"]
 
-        # Création des nœuds (PROCEDURE, ETAPE, TACHE, etc.)
-        for idx, node in enumerate(body.nodes):
+        for p_idx, p_node in enumerate(project_nodes):
+            real_p_id = str(uuid.uuid4())
+            p_x = base_canvas_x + (p_idx * 450.0)
+            p_y = base_canvas_y
+
+            p_rec = await run_single(
+                session,
+                """
+                MERGE (p:Item {titre: $titre})
+                ON CREATE SET 
+                    p.id = $proj_id,
+                    p.type = 'PROJET',
+                    p.statut = $statut,
+                    p.priorite = 'NORMALE',
+                    p.description = $desc,
+                    p.pos_x = $pos_x,
+                    p.pos_y = $pos_y,
+                    p.created_at = $now,
+                    p.updated_at = $now
+                ON MATCH SET
+                    p.id = coalesce(p.id, $proj_id),
+                    p.updated_at = $now
+                RETURN p.id AS id, p.pos_x AS pos_x, p.pos_y AS pos_y
+                """,
+                {
+                    "titre": p_node.titre.strip(),
+                    "proj_id": real_p_id,
+                    "statut": _normalize_statut(p_node.statut),
+                    "desc": p_node.description or f"Projet {p_node.titre}",
+                    "pos_x": p_x,
+                    "pos_y": p_y,
+                    "now": now,
+                },
+            )
+            final_p_id = p_rec["id"] if p_rec and p_rec.get("id") else real_p_id
+            temp_id_map[p_node.temp_id] = final_p_id
+            project_pos_map[p_node.titre.strip().lower()] = (
+                p_rec.get("pos_x", p_x) if p_rec else p_x,
+                p_rec.get("pos_y", p_y) if p_rec else p_y,
+            )
+            created_nodes_count += 1
+
+        # Si un projet cible global est spécifié
+        if body.target_project_name and body.target_project_name.strip():
+            global_p_name = body.target_project_name.strip()
+            global_p_id = str(uuid.uuid4())
+            p_rec = await run_single(
+                session,
+                """
+                MERGE (p:Item {titre: $titre})
+                ON CREATE SET 
+                    p.id = $proj_id,
+                    p.type = 'PROJET',
+                    p.statut = 'EN_COURS',
+                    p.priorite = 'NORMALE',
+                    p.description = $desc,
+                    p.pos_x = $pos_x,
+                    p.pos_y = $pos_y,
+                    p.created_at = $now,
+                    p.updated_at = $now
+                ON MATCH SET
+                    p.id = coalesce(p.id, $proj_id),
+                    p.updated_at = $now
+                RETURN p.id AS id, p.pos_x AS pos_x, p.pos_y AS pos_y
+                """,
+                {
+                    "titre": global_p_name,
+                    "proj_id": global_p_id,
+                    "desc": f"Projet {global_p_name}",
+                    "pos_x": base_canvas_x,
+                    "pos_y": base_canvas_y,
+                    "now": now,
+                },
+            )
+            final_global_id = p_rec["id"] if p_rec and p_rec.get("id") else global_p_id
+            temp_id_map["target_project"] = final_global_id
+            temp_id_map["proj_root"] = final_global_id
+            project_pos_map[global_p_name.lower()] = (
+                p_rec.get("pos_x", base_canvas_x) if p_rec else base_canvas_x,
+                p_rec.get("pos_y", base_canvas_y) if p_rec else base_canvas_y,
+            )
+
+        # Création des items réguliers (TACHE, IDEE, COMPOSANT, PROCEDURE, ETAPE)
+        project_item_counter: dict[str, int] = {}
+
+        for idx, node in enumerate(non_project_nodes):
             real_id = str(uuid.uuid4())
             temp_id_map[node.temp_id] = real_id
 
             node_statut = _normalize_statut(node.statut)
-            node_type = node.type.upper() if node.type else "TACHE"
+            node_type = _normalize_type(node.type)
+            node_priorite = (node.priorite or "NORMALE").upper().strip()
+            if node_priorite not in ("BASSE", "NORMALE", "HAUTE", "CRITIQUE"):
+                node_priorite = "NORMALE"
 
-            # Layout visuel calculé
-            if node_type == "PROCEDURE":
-                pos_x = base_x + 220.0
-                pos_y = base_y
+            # Projet parent associé
+            proj_title = (node.target_project or body.target_project_name or "").strip()
+            proj_key = proj_title.lower() if proj_title else None
+
+            # Calcul de position spatiale relative au projet ou en grille
+            if proj_key and proj_key in project_pos_map:
+                px, py = project_pos_map[proj_key]
+                count = project_item_counter.get(proj_key, 0)
+                pos_x = px + ((count % 2) * 220.0)
+                pos_y = py + 120.0 + ((count // 2) * 110.0)
+                project_item_counter[proj_key] = count + 1
             else:
-                ordre_idx = node.ordre if node.ordre is not None else (idx + 1)
-                pos_x = base_x + 220.0 + (ordre_idx * 190.0)
-                pos_y = base_y + ((ordre_idx % 2) * 60.0)
+                pos_x = base_canvas_x + ((idx % 3) * 230.0)
+                pos_y = base_canvas_y + 140.0 + ((idx // 3) * 120.0)
 
             await session.run(
                 """
@@ -227,8 +398,10 @@ async def apply_scratchpad_actions(
                     titre: $titre,
                     type: $type,
                     statut: $statut,
-                    priorite: 'NORMALE',
+                    priorite: $priorite,
                     description: $description,
+                    temps_estime_h: $temps_estime_h,
+                    cout_estime: $cout_estime,
                     pos_x: $pos_x,
                     pos_y: $pos_y,
                     created_at: $now,
@@ -240,7 +413,10 @@ async def apply_scratchpad_actions(
                     "titre": node.titre,
                     "type": node_type,
                     "statut": node_statut,
+                    "priorite": node_priorite,
                     "description": node.description or "",
+                    "temps_estime_h": float(node.temps_estime_h) if node.temps_estime_h is not None else None,
+                    "cout_estime": float(node.cout_estime) if node.cout_estime is not None else None,
                     "pos_x": pos_x,
                     "pos_y": pos_y,
                     "now": now,
@@ -248,30 +424,49 @@ async def apply_scratchpad_actions(
             )
             created_nodes_count += 1
 
-            # Si c'est la racine de la procédure, la relier au projet cible
-            if node.temp_id in ("proc_root", "root") or node_type == "PROCEDURE":
+            # Rattachement au projet parent si précisé
+            if proj_title:
                 await session.run(
                     """
-                    MATCH (p:Item {id: $proj_id})
-                    MATCH (proc:Item {id: $proc_id})
-                    MERGE (p)-[r:LIÉ_À {type: 'RATTACHÉ_À'}]->(proc)
+                    MATCH (p:Item) WHERE p.titre = $proj_title AND p.type = 'PROJET'
+                    MATCH (i:Item {id: $item_id})
+                    MERGE (i)-[r:LIÉ_À {type: 'RATTACHÉ_À'}]->(p)
                     ON CREATE SET r.id = $link_id, r.created_at = $now
                     """,
                     {
-                        "proj_id": real_proj_id,
-                        "proc_id": real_id,
+                        "proj_title": proj_title,
+                        "item_id": real_id,
                         "link_id": str(uuid.uuid4()),
                         "now": now,
                     },
                 )
                 created_links_count += 1
 
-        # Création des relations (CONTIENT_ÉTAPE, SUIVIE_DE, etc.)
+        # Création des relations explicites (BLOQUEE_PAR, EXECUTE_AVANT, etc.)
         for rel in body.relationships:
             src_real_id = temp_id_map.get(rel.source_temp_id)
             tgt_real_id = temp_id_map.get(rel.target_temp_id)
 
-            if src_real_id and tgt_real_id:
+            if src_real_id and tgt_real_id and src_real_id != tgt_real_id:
+                link_id = str(uuid.uuid4())
+                rel_label = _normalize_rel_type(rel.rel_type)
+
+                await session.run(
+                    """
+                    MATCH (src:Item {id: $src_id})
+                    MATCH (tgt:Item {id: $tgt_id})
+                    MERGE (src)-[r:LIÉ_À {type: $rel_label}]->(tgt)
+                    ON CREATE SET r.id = $link_id, r.created_at = $now
+                    """,
+                    {
+                        "src_id": src_real_id,
+                        "tgt_id": tgt_real_id,
+                        "rel_label": rel_label,
+                        "link_id": link_id,
+                        "now": now,
+                    },
+                )
+                created_links_count += 1
                 link_id = str(uuid.uuid4())
                 rel_label = rel.rel_type.strip() if rel.rel_type else "CONTRIBUE_A"
 

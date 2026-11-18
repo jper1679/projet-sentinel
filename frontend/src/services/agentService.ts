@@ -30,13 +30,21 @@ export interface NodeItemUpdate {
 }
 
 export interface NodeToCreate {
-  title: string
+  temp_id?: string
+  titre: string
+  title?: string
   type: string
   sous_type?: string
-  status?: string
-  discipline?: DisciplineEnum | string
+  description?: string
   notes?: string
-  temp_id?: string
+  statut?: string
+  status?: string
+  priorite?: string
+  temps_estime_h?: number | null
+  cout_estime?: number | null
+  target_project?: string
+  discipline?: DisciplineEnum | string
+  ordre?: number
 }
 
 export interface RelationshipToCreate {
@@ -83,12 +91,14 @@ export async function parseScratchpad(
 export async function applyScratchpadActions(
   actions: NodeItemUpdate[],
   nodes: NodeToCreate[] = [],
-  relationships: RelationshipToCreate[] = []
+  relationships: RelationshipToCreate[] = [],
+  targetProjectName?: string
 ): Promise<ApplyResponse> {
   const response = await api.post<ApplyResponse>('/agent/apply', {
     actions,
     nodes,
     relationships,
+    target_project_name: targetProjectName,
   })
   return response.data
 }
