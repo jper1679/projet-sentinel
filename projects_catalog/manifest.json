@@ -1,193 +1,193 @@
 {
-  "generated_at": "2026-12-06T23:24:01.484163+00:00",
+  "generated_at": "2026-12-06T23:34:08.610388+00:00",
   "description_filename": "PROJECT_DESCRIPTION.md",
   "projects": [
     {
       "slug": "atelier_systeme_website",
       "name": "atelier_systeme_website",
       "path": "C:\\Users\\Jean-Philippe\\git\\atelier_systeme_website",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-07-22T01:05:39.420420+00:00",
+      "summary": "Site vitrine et moteur d'estimation instantanée pour Atelier Système, un atelier de fabrication numérique, prototypage rapide, usinage CNC, électronique/audio et services spécialisés LEGO fondé par Jean-Philippe Perron.",
+      "updated_at": "2026-12-06T23:29:44.088250+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 4230
     },
     {
       "slug": "basically-sorter-v2",
       "name": "basically-sorter-v2",
       "path": "C:\\Users\\Jean-Philippe\\git\\basically-sorter-v2",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-09-26T16:17:17.092768+00:00",
+      "summary": "Répertoire actuellement vide (placeholder) dans l'espace de travail Git, réservé à un futur projet ou une variante simplifiée liée à la machine de tri de pièces LEGO (sorter-v2).",
+      "updated_at": "2026-12-06T23:29:49.839735+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 1368
     },
     {
       "slug": "brickstore",
       "name": "brickstore",
       "path": "C:\\Users\\Jean-Philippe\\git\\brickstore",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-07-20T18:53:09.584060+00:00",
+      "summary": "Clone local du projet open-source BrickStore (version 2026.3.2, licence GPL-3.0, upstream rgriebl/brickstore), outil multiplateforme de gestion hors-ligne d'inventaire et de lots pour BrickLink.",
+      "updated_at": "2026-12-06T23:30:03.478078+00:00",
       "git_remote": "https://github.com/rgriebl/brickstore.git",
-      "file_size": 0
+      "file_size": 3541
     },
     {
       "slug": "fs25_farmmanager",
       "name": "FS25_FarmManager",
       "path": "C:\\Users\\Jean-Philippe\\git\\FS25_FarmManager",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-07-20T00:28:29.673850+00:00",
+      "summary": "Mod pour Farming Simulator 25 (version 1.0.0.9, descVersion=\"107\", compatible multijoueur) qui aide le joueur à prioriser ses tâches quotidiennes, contrats, cultures et entretien de machinerie en fonction du ROI-Temps (…",
+      "updated_at": "2026-12-06T23:30:17.591715+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 3653
     },
     {
       "slug": "gaming-table",
       "name": "gaming-table",
       "path": "C:\\Users\\Jean-Philippe\\git\\gaming-table",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-11-12T02:48:52.972839+00:00",
+      "summary": "Suite de modélisation CAO paramétrique en Python (build123d) pour une table de jeu de société transformable de style *Wyrmwood Prophecy* (avec plateau élévateur à ciseaux, feuilles étanches, rail d'accessoires, banc cof…",
+      "updated_at": "2026-12-06T23:30:33.526219+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 3667
     },
     {
       "slug": "home-automation",
       "name": "home-automation",
       "path": "C:\\Users\\Jean-Philippe\\git\\home-automation",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-12-04T18:30:24.251356+00:00",
+      "summary": "Stack domotique complète déployée par Docker sur le NAS Synology/XPEnology (192.168.2.114, /volume1/docker/home-automation), accompagnée d'outils Python de maintenance, d'analyse thermique Neviweb/Open-Meteo et d'un gén…",
+      "updated_at": "2026-12-06T23:30:46.346978+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 4624
     },
     {
       "slug": "home-network",
       "name": "home-network",
       "path": "C:\\Users\\Jean-Philippe\\git\\home-network",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-11-15T00:12:23.346344+00:00",
+      "summary": "Solution complète de supervision, de cartographie topologique dynamique, d'audit de cybersécurité et de diagnostic DHCP continu pour le réseau local domestique, déployée en Docker sur le NAS Synology/XPEnology (192.168.…",
+      "updated_at": "2026-12-06T23:31:30.774562+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 4251
     },
     {
       "slug": "homepage",
       "name": "homepage",
       "path": "C:\\Users\\Jean-Philippe\\git\\homepage",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-11-07T14:30:01.712484+00:00",
+      "summary": "Portail d'accueil centralisé basé sur Homepage (ghcr.io/gethomepage/homepage:latest) déployé sur le NAS Databunker (http://192.168.2.114:49154), regroupant l'accès et l'état Docker de tous les services auto-hébergés de…",
+      "updated_at": "2026-12-06T23:31:45.030484+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 3452
     },
     {
       "slug": "legoid",
       "name": "legoID",
       "path": "C:\\Users\\Jean-Philippe\\git\\legoID",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-12-06T22:33:13.962406+00:00",
+      "summary": "Système complet d'identification de pièces LEGO par vision par ordinateur et de gestion d'inventaire/collection/tri LEGO, déployé sur le NAS (legoid-server, ports 8000 et 8085) et piloté depuis des clients tablette/desk…",
+      "updated_at": "2026-12-06T23:32:04.186785+00:00",
       "git_remote": "https://github.com/jper1679/legoID.git",
-      "file_size": 0
+      "file_size": 5192
     },
     {
       "slug": "legosortingmachine",
       "name": "LegoSortingMachine",
       "path": "C:\\Users\\Jean-Philippe\\git\\LegoSortingMachine",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-09-21T23:17:47.342111+00:00",
+      "summary": "Archive de sauvegarde locale d'une version antérieure du projet Sorter V2 (machine de tri LEGO open-source basicallysource/sorter-v2), conservée dans le sous-dossier older backup/ (état de juillet–août 2026). Le dévelop…",
+      "updated_at": "2026-12-06T23:32:16.167159+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 2560
     },
     {
       "slug": "lvgl-simulator",
       "name": "LVGL Simulator",
       "path": "C:\\Users\\Jean-Philippe\\git\\LVGL Simulator",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-03-30T17:11:38.196092+00:00",
+      "summary": "Simulateur PC pour la bibliothèque graphique embarquée LVGL (basé sur lvgl/lv_port_pc_vscode), permettant de développer, prévisualiser et déboguer des interfaces graphiques embarquées sur Windows/Linux/macOS via SDL2 (a…",
+      "updated_at": "2026-12-06T23:32:28.035839+00:00",
       "git_remote": "https://github.com/lvgl/lv_port_pc_vscode.git",
-      "file_size": 0
+      "file_size": 3279
     },
     {
       "slug": "network-tool",
       "name": "network-tool",
       "path": "C:\\Users\\Jean-Philippe\\git\\network-tool",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-09-21T23:50:00.815559+00:00",
+      "summary": "Application locale Windows (FastAPI + dashboard web) de diagnostic et de supervision du réseau domestique, spécialisée dans l'inspection des routeurs/switchs (Bell Giga Hub, ASUS, Cisco) et le diagnostic DHCP par paquet…",
+      "updated_at": "2026-12-06T23:32:49.778230+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 3475
     },
     {
       "slug": "parts-calculator",
       "name": "parts-calculator",
       "path": "C:\\Users\\Jean-Philippe\\git\\parts-calculator",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-08-05T22:15:25.758842+00:00",
+      "summary": "Calculateur de nomenclature (BOM), de filament mesuré et explorateur 3D/STL pour la construction de la machine de tri LEGO Sorter V2 (https://parts-calculator.basically.website).",
+      "updated_at": "2026-12-06T23:33:03.915428+00:00",
       "git_remote": "https://github.com/basicallysource/parts-calculator.git",
-      "file_size": 0
+      "file_size": 4449
     },
     {
       "slug": "potion-explosion",
       "name": "potion-explosion",
       "path": "C:\\Users\\Jean-Philippe\\git\\potion-explosion",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-11-20T01:19:45.398877+00:00",
+      "summary": "Projet de rétro-ingénierie géométrique, de génération d'ornements vectoriels et de modélisation CAO 2D/3D en Python pour fabriquer à la découpeuse laser et valider en 3D un distributeur de billes pour le jeu de société…",
+      "updated_at": "2026-12-06T23:33:19.094726+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 3565
     },
     {
       "slug": "prusa-cams",
       "name": "prusa-cams",
       "path": "C:\\Users\\Jean-Philippe\\git\\prusa-cams",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-10-28T00:34:11.021662+00:00",
+      "summary": "Tableau de bord vidéo temps réel multi-caméras et synchroniseur Prusa Connect conçu pour tourner sur Raspberry Pi 4 (192.168.2.138 / prusa-cams.local:8080), afin de superviser simultanément une Original Prusa MK3.5 et u…",
+      "updated_at": "2026-12-06T23:33:34.160255+00:00",
       "git_remote": null,
-      "file_size": 0
+      "file_size": 3496
     },
     {
       "slug": "sentinel",
       "name": "sentinel",
       "path": "C:\\Users\\Jean-Philippe\\git\\sentinel",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-12-06T23:23:32.471024+00:00",
+      "summary": "Application PLM/ALM par graphe orientée gestion de projets, planification opérationnelle et ingénierie assistée par IA, déployée en conteneurs Docker sur le NAS XPEnology/Synology (http://192.168.2.114:9080).",
+      "updated_at": "2026-12-06T23:33:49.132468+00:00",
       "git_remote": "https://github.com/jper1679/projet-sentinel.git",
-      "file_size": 0
+      "file_size": 5864
     },
     {
       "slug": "sorter-v2",
       "name": "sorter-v2",
       "path": "C:\\Users\\Jean-Philippe\\git\\sorter-v2",
-      "has_description": false,
+      "has_description": true,
       "description_filename": "PROJECT_DESCRIPTION.md",
-      "summary": null,
-      "updated_at": "2026-11-24T02:40:36.152753+00:00",
+      "summary": "Dépôt principal actif (fork jper1679/sorter-v2 de basicallysource/sorter-v2) de la machine de tri automatisée de pièces LEGO Sorter V2 : mécanique, électronique, firmware embarqué, logiciel de pilotage, plateforme cloud…",
+      "updated_at": "2026-12-06T23:34:07.856463+00:00",
       "git_remote": "https://github.com/jper1679/sorter-v2.git",
-      "file_size": 0
+      "file_size": 5401
     }
   ]
 }
