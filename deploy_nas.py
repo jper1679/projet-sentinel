@@ -37,8 +37,12 @@ if not all([nas_ip, nas_user, nas_password, nas_share, nas_project]):
     sys.exit(1)
 
 # =============================================================================
-# 0. Git commit & push local
+# 0. Synchronisation du catalogue des projets + Git commit & push local
 # =============================================================================
+if os.path.exists("sync_projects.py"):
+    print(" -> Synchronisation du catalogue des projets...")
+    subprocess.check_call([sys.executable, "sync_projects.py"])
+
 print("=" * 60)
 print("0. Vérification du dépôt Git local...")
 print("=" * 60)
@@ -84,10 +88,14 @@ EXCLUDED_FILES = {"nas_config.json"}  # Ne pas copier les credentials sur le NAS
 os.makedirs(nas_share, exist_ok=True)
 
 def mirror_file(src: str, dst: str):
-    """Copie src → dst si le fichier source est plus récent."""
+    """Copie src → dst si le fichier source est plus récent ou de taille différente."""
     try:
         os.makedirs(os.path.dirname(dst), exist_ok=True)
-        if not os.path.exists(dst) or os.path.getmtime(src) > os.path.getmtime(dst):
+        if (
+            not os.path.exists(dst)
+            or os.path.getmtime(src) > os.path.getmtime(dst)
+            or os.path.getsize(src) != os.path.getsize(dst)
+        ):
             shutil.copy2(src, dst)
             print(f" - Copié : {os.path.relpath(src)}", flush=True)
     except Exception as e:
@@ -120,7 +128,7 @@ for rf in ROOT_FILES:
         print(f" - [Ignoré] {rf} absent localement")
 
 # Dossiers à synchroniser
-SYNC_DIRS = ["backend", "frontend", "nginx"]
+SYNC_DIRS = ["backend", "frontend", "nginx", "projects_catalog"]
 for d in SYNC_DIRS:
     if os.path.isdir(d):
         print(f" -> Synchronisation de '{d}'...", flush=True)
@@ -164,6 +172,7 @@ try:
         f"docker compose down --remove-orphans 2>/dev/null || true\n"
         f"echo '[NAS] Rebuild complet des conteneurs (no-cache)...'\n"
         f"docker compose build --no-cache\n"
+        f"mkdir -p ./projects_catalog\n"
         f"echo '[NAS] Démarrage des conteneurs...'\n"
         f"docker compose up -d --remove-orphans\n"
 

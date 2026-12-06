@@ -69,6 +69,12 @@ class Settings(BaseSettings):
     discord_public_key: str = "aa2a2f9ad8e4ca87c6db24d4d11ece5a5097b5862e96bc058b0707aa54819b47"
     discord_rate_limit_rpm: int = 5
 
+    # --------------------------------------------------------------------------
+    # Catalogue Projets Git
+    # --------------------------------------------------------------------------
+    projects_root_dir: str = ""
+    projects_catalog_dir: str = "/app/projects_catalog"
+
 
     @property
     def cors_origins_list(self) -> list[str]:

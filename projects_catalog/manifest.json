@@ -1,0 +1,193 @@
+{
+  "generated_at": "2026-12-06T23:24:01.484163+00:00",
+  "description_filename": "PROJECT_DESCRIPTION.md",
+  "projects": [
+    {
+      "slug": "atelier_systeme_website",
+      "name": "atelier_systeme_website",
+      "path": "C:\\Users\\Jean-Philippe\\git\\atelier_systeme_website",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-07-22T01:05:39.420420+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "basically-sorter-v2",
+      "name": "basically-sorter-v2",
+      "path": "C:\\Users\\Jean-Philippe\\git\\basically-sorter-v2",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-09-26T16:17:17.092768+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "brickstore",
+      "name": "brickstore",
+      "path": "C:\\Users\\Jean-Philippe\\git\\brickstore",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-07-20T18:53:09.584060+00:00",
+      "git_remote": "https://github.com/rgriebl/brickstore.git",
+      "file_size": 0
+    },
+    {
+      "slug": "fs25_farmmanager",
+      "name": "FS25_FarmManager",
+      "path": "C:\\Users\\Jean-Philippe\\git\\FS25_FarmManager",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-07-20T00:28:29.673850+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "gaming-table",
+      "name": "gaming-table",
+      "path": "C:\\Users\\Jean-Philippe\\git\\gaming-table",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-11-12T02:48:52.972839+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "home-automation",
+      "name": "home-automation",
+      "path": "C:\\Users\\Jean-Philippe\\git\\home-automation",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-12-04T18:30:24.251356+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "home-network",
+      "name": "home-network",
+      "path": "C:\\Users\\Jean-Philippe\\git\\home-network",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-11-15T00:12:23.346344+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "homepage",
+      "name": "homepage",
+      "path": "C:\\Users\\Jean-Philippe\\git\\homepage",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-11-07T14:30:01.712484+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "legoid",
+      "name": "legoID",
+      "path": "C:\\Users\\Jean-Philippe\\git\\legoID",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-12-06T22:33:13.962406+00:00",
+      "git_remote": "https://github.com/jper1679/legoID.git",
+      "file_size": 0
+    },
+    {
+      "slug": "legosortingmachine",
+      "name": "LegoSortingMachine",
+      "path": "C:\\Users\\Jean-Philippe\\git\\LegoSortingMachine",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-09-21T23:17:47.342111+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "lvgl-simulator",
+      "name": "LVGL Simulator",
+      "path": "C:\\Users\\Jean-Philippe\\git\\LVGL Simulator",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-03-30T17:11:38.196092+00:00",
+      "git_remote": "https://github.com/lvgl/lv_port_pc_vscode.git",
+      "file_size": 0
+    },
+    {
+      "slug": "network-tool",
+      "name": "network-tool",
+      "path": "C:\\Users\\Jean-Philippe\\git\\network-tool",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-09-21T23:50:00.815559+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "parts-calculator",
+      "name": "parts-calculator",
+      "path": "C:\\Users\\Jean-Philippe\\git\\parts-calculator",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-08-05T22:15:25.758842+00:00",
+      "git_remote": "https://github.com/basicallysource/parts-calculator.git",
+      "file_size": 0
+    },
+    {
+      "slug": "potion-explosion",
+      "name": "potion-explosion",
+      "path": "C:\\Users\\Jean-Philippe\\git\\potion-explosion",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-11-20T01:19:45.398877+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "prusa-cams",
+      "name": "prusa-cams",
+      "path": "C:\\Users\\Jean-Philippe\\git\\prusa-cams",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-10-28T00:34:11.021662+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "sentinel",
+      "name": "sentinel",
+      "path": "C:\\Users\\Jean-Philippe\\git\\sentinel",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-12-06T23:23:32.471024+00:00",
+      "git_remote": "https://github.com/jper1679/projet-sentinel.git",
+      "file_size": 0
+    },
+    {
+      "slug": "sorter-v2",
+      "name": "sorter-v2",
+      "path": "C:\\Users\\Jean-Philippe\\git\\sorter-v2",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-11-24T02:40:36.152753+00:00",
+      "git_remote": "https://github.com/jper1679/sorter-v2.git",
+      "file_size": 0
+    }
+  ]
+}

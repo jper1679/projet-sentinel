@@ -76,25 +76,34 @@ Un tableau agile interactif pour le suivi et la gestion du flux de travail :
 - **Colonnes par statut Jira** : Visualisation en colonnes (`Backlog`, `À faire`, `En cours`, `Terminé`, `Bloqué 🔒`).
 - **Cartes riches** : Affichage des clés `SENT-id`, types, priorités, temps estimé et coûts.
 - **Création rapide directe** : Formulaire d'ajout immédiat de tâche dans une colonne donnée.
-- **Navigation fluide** : Basculement direct en un clic vers la Carte Mentale, la Vue Liste ou le Gantt.
+- **Navigation fluide** : Basculement direct en un clic vers la Carte Mentale, la Vue Liste, le Gantt ou le Catalogue des Projets.
 
 ---
 
-## 8. Authentification & Sécurité
+## 8. Vue Catalogue des Projets (`/projects`)
+Une vue dédiée à l'inventaire et à la documentation de reprise de tous les projets du répertoire Git (`C:\Users\Jean-Philippe\git`) :
+- **Onglet Projets** : Accessible directement depuis la barre d'onglets de la Carte Mentale et l'en-tête de toutes les vues (`/kanban`, `/gantt`, `/list`, `/node/:id`).
+- **Liste et suivi de couverture** : Recherche instantanée, filtrage par état (`Tous`, `Documentés`, `À faire`) et barre de progression de la couverture documentaire.
+- **Fichier standardisé `PROJECT_DESCRIPTION.md`** : Lecture et affichage complet (rendu Markdown structuré ou texte brut avec copie en un clic) du fichier `PROJECT_DESCRIPTION.md` de chaque projet, incluant ses objectifs, fonctionnalités, architecture, démarrage et guide de reprise.
+- **Synchronisation vers le NAS** : Script `sync_projects.py` qui regroupe les descriptions dans `projects_catalog/` et les pousse sur le NAS en direct.
+
+---
+
+## 9. Authentification & Sécurité
 - **Connexion utilisateur** : Écran de login sécurisé par jetons JWT.
 - **Gestion des rôles (RBAC)** : Différenciation des droits (Admin, Éditeur, Lecteur).
 - **Gestion de session** : Déconnexion rapide et persistance de l'état utilisateur via Zustand.
 
 ---
 
-## 9. Persistance des Données & Migration Zéro Perte
+## 10. Persistance des Données & Migration Zéro Perte
 - **Garantie de persistance lors des déploiements** : Conservation stricte des volumes Docker Neo4j (`neo4j_data`) lors des mises à jour NAS sans aucune purge.
 - **Sauvegarde pré-déploiement automatisée** : Export automatique d'instantanés Cypher/JSON avant toute opération d'arrêt de conteneurs dans `deploy_nas.py`.
 - **Migrations idempotentes au démarrage** : Module `migration.py` qui applique les contraintes, index et valeurs par défaut aux nœuds et relations existants sans altérer les données saisies.
 
 ---
 
-## 10. Agent Autonome de Maintenance GitHub & Bot Discord
+## 11. Agent Autonome de Maintenance GitHub & Bot Discord
 - **Intégration Outils GitHub (`PyGithub`)** : Lecture et recherche dans le dépôt, proposition de PR.
 - **Règles de Sécurité** : Création systématique de branche dédiée et ouverture de Pull Request.
 - **Passerelle Bot Discord (`@SentinelBot` / Brad)** : Écouteur Discord avec limitation de débit à 5 RPM.
@@ -102,7 +111,7 @@ Un tableau agile interactif pour le suivi et la gestion du flux de travail :
 
 ---
 
-## 11. Infrastructure & Backend
+## 12. Infrastructure & Backend
 - **Base de données Graphe** : Neo4j 5.21 Community.
 - **API REST FastAPI & Agents IA** : Services web Python 3.11 avec Swagger/OpenAPI (`/docs`).
 - **Déploiement Docker & Nginx** : Architecture conteneurisée sur NAS XPEnology.

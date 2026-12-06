@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.database.connection import init_db, close_db, create_admin_user
-from app.routers import auth, nodes, links, mailer, agent
+from app.routers import auth, nodes, links, mailer, agent, projects
 
 logger = structlog.get_logger()
 settings = get_settings()
@@ -70,8 +70,9 @@ app.include_router(auth.router,   prefix="/api/auth",   tags=["Auth"])
 app.include_router(nodes.router,  prefix="/api/nodes",  tags=["Nodes"])
 app.include_router(links.router,  prefix="/api/links",  tags=["Links"])
 app.include_router(mailer.router, prefix="/api/mailer", tags=["Mailer"])
-app.include_router(agent.router,  prefix="/api/agent",    tags=["Agent"])
-app.include_router(agent.router,  prefix="/api/v1/agent", tags=["Agent v1"])
+app.include_router(agent.router,    prefix="/api/agent",    tags=["Agent"])
+app.include_router(agent.router,    prefix="/api/v1/agent", tags=["Agent v1"])
+app.include_router(projects.router, prefix="/api/projects", tags=["Projects"])
 
 
 

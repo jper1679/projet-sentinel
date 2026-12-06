@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   Network, LogOut, RefreshCw, ZoomIn, ZoomOut,
   Maximize, Info, Plus, Link2, LayoutGrid, ChevronDown, Sparkles, Eye, Check, BarChart2,
-  CheckSquare, Layers, Download, FileSpreadsheet
+  CheckSquare, Layers, Download, FileSpreadsheet, FolderGit2
 } from 'lucide-react'
 import { useReactFlow } from '@xyflow/react'
 import { useAppStore, type NodeVisibleFields } from '@/store/useAppStore'
@@ -169,6 +169,13 @@ export default function Toolbar({
             title="Vue Tableau Liste"
           >
             <Layers size={12} className="text-emerald-400" /> Liste
+          </button>
+          <button
+            onClick={() => navigate('/projects')}
+            className="px-2 py-1 rounded text-xs font-semibold text-slate-400 hover:text-white hover:bg-[#1e2d45] transition-colors flex items-center gap-1"
+            title="Catalogue des Projets Git"
+          >
+            <FolderGit2 size={12} className="text-amber-400" /> Projets
           </button>
         </div>
       </div>

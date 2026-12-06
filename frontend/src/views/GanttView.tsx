@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState, useMemo } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import {
   ArrowLeft, RefreshCw, Layers, ExternalLink, Filter, Search,
-  Calendar, Clock, ShieldAlert, CheckCircle2, PlayCircle, AlertOctagon, HelpCircle, DollarSign
+  Calendar, Clock, ShieldAlert, CheckCircle2, PlayCircle, AlertOctagon, HelpCircle, DollarSign, FolderGit2
 } from 'lucide-react'
 
 import { nodeService, type NodeAPIResponse } from '@/services/nodeService'
@@ -218,6 +218,12 @@ export default function GanttView() {
             className="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white bg-[#1e2d45]/50 hover:bg-[#1e2d45] px-3 py-1.5 rounded-lg border border-slate-700/50 transition-colors"
           >
             <Layers size={14} className="text-emerald-400" /> Vue Liste
+          </button>
+          <button
+            onClick={() => navigate('/projects')}
+            className="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white bg-[#1e2d45]/50 hover:bg-[#1e2d45] px-3 py-1.5 rounded-lg border border-slate-700/50 transition-colors"
+          >
+            <FolderGit2 size={14} className="text-amber-400" /> Projets
           </button>
           <div className="h-4 w-[1px] bg-slate-700" />
           <div className="flex items-center gap-2">

@@ -6,6 +6,7 @@ import NodeDetailView from '@/views/NodeDetailView'
 import GanttView from '@/views/GanttView'
 import KanbanView from '@/views/KanbanView'
 import TaskListView from '@/views/TaskListView'
+import ProjectsView from '@/views/ProjectsView'
 
 /**
  * Route protégée : redirige vers /login si non authentifié.
@@ -57,6 +58,22 @@ export default function App() {
           element={
             <PrivateRoute>
               <TaskListView />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/projects"
+          element={
+            <PrivateRoute>
+              <ProjectsView />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/projects/:slug"
+          element={
+            <PrivateRoute>
+              <ProjectsView />
             </PrivateRoute>
           }
         />

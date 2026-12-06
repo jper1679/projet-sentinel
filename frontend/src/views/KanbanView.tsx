@@ -8,7 +8,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import {
   ArrowLeft, RefreshCw, Plus, Search, Filter, Layers, ExternalLink,
   Clock, DollarSign, AlertTriangle, CheckCircle2, ChevronRight, BarChart2,
-  Calendar, CheckSquare
+  Calendar, CheckSquare, FolderGit2
 } from 'lucide-react'
 
 import { nodeService, type NodeAPIResponse } from '@/services/nodeService'
@@ -192,6 +192,12 @@ export default function KanbanView() {
             className="btn-ghost text-xs px-3 py-1.5 flex items-center gap-1.5 text-purple-400 hover:text-white border border-purple-500/30 rounded-lg"
           >
             <BarChart2 size={13} /> Vue Gantt
+          </button>
+          <button
+            onClick={() => navigate('/projects')}
+            className="btn-ghost text-xs px-3 py-1.5 flex items-center gap-1.5 text-amber-400 hover:text-white border border-amber-500/30 rounded-lg"
+          >
+            <FolderGit2 size={13} /> Projets
           </button>
           <button
             onClick={loadNodes}

@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import {
   ArrowLeft, RefreshCw, Search, Filter, Layers, ExternalLink,
   Clock, Trash2, CheckSquare, BarChart2, Zap, Lock, CheckCircle2,
-  AlertTriangle, ShieldAlert
+  AlertTriangle, ShieldAlert, FolderGit2
 } from 'lucide-react'
 
 import { nodeService, type NodeAPIResponse } from '@/services/nodeService'
@@ -242,6 +242,12 @@ export default function TaskListView() {
             className="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white bg-[#1e2d45]/50 hover:bg-[#1e2d45] px-3 py-1.5 rounded-lg border border-slate-700/50 transition-colors"
           >
             <BarChart2 size={14} className="text-purple-400" /> Vue Gantt
+          </button>
+          <button
+            onClick={() => navigate('/projects')}
+            className="flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white bg-[#1e2d45]/50 hover:bg-[#1e2d45] px-3 py-1.5 rounded-lg border border-slate-700/50 transition-colors"
+          >
+            <FolderGit2 size={14} className="text-amber-400" /> Projets
           </button>
           <div className="h-4 w-[1px] bg-slate-700" />
           <div className="flex items-center gap-2">
