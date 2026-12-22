@@ -61,7 +61,7 @@ async def acquire_rate_limit_slot(status_msg: discord.Message | None = None) -> 
                 if status_msg:
                     try:
                         await status_msg.edit(
-                            content="⚡ **Sentinel Agent** analyse le dépôt GitHub et traite votre demande..."
+                            content="⚡ **Agent Brad** analyse votre demande (GitHub / NAS)..."
                         )
                     except Exception as err:
                         logger.warning("Could not restore status message after rate limit delay", error=str(err))
@@ -123,12 +123,12 @@ async def on_message(message: discord.Message):
 
         # Réponses instantanées pour ping/aide
         if clean_prompt in ["ping", "pong"]:
-            await message.channel.send("🏓 **Pong !** Agent Brad est en ligne et prêt pour la maintenance du dépôt GitHub.")
+            await message.channel.send("🏓 **Pong !** Agent Brad est en ligne et prêt (GitHub + MCP NAS en lecture seule).")
             return
 
 
         if not prompt:
-            await message.channel.send("👋 Bonjour ! Envoyez-moi une instruction de maintenance ou de documentation (ex: `@Brad Mets à jour le README avec les endpoints agent`).")
+            await message.channel.send("👋 Bonjour ! Envoyez-moi une instruction de maintenance GitHub ou une recherche sur le NAS (ex: `@Brad Mets à jour le README` ou `@Brad Liste les dossiers du NAS`).")
             return
 
 
@@ -136,7 +136,7 @@ async def on_message(message: discord.Message):
             logger.info("Discord Bot received task prompt", author=str(message.author), prompt=prompt[:100])
             
             # Message de confirmation initial
-            status_msg = await message.channel.send("⚡ **Sentinel Agent** analyse le dépôt GitHub et traite votre demande...")
+            status_msg = await message.channel.send("⚡ **Agent Brad** analyse votre demande (GitHub / NAS)...")
 
             # Application de la limite de débit de Brad (5 req/min)
             await acquire_rate_limit_slot(status_msg=status_msg)

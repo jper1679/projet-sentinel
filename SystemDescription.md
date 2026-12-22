@@ -105,9 +105,10 @@ Une vue dédiée à l'inventaire et à la documentation de reprise de tous les p
 
 ## 11. Agent Autonome de Maintenance GitHub & Bot Discord
 - **Intégration Outils GitHub (`PyGithub`)** : Lecture et recherche dans le dépôt, proposition de PR.
-- **Règles de Sécurité** : Création systématique de branche dédiée et ouverture de Pull Request.
+- **Accès NAS en Lecture Seule (`mcp_client.py`)** : Connexion optionnelle et tolérante aux pannes au serveur MCP local du NAS (transport *Streamable HTTP* + Bearer Token) permettant à Agent Brad d'explorer les dossiers et lire les documents autorisés du NAS.
+- **Règles de Sécurité** : Création systématique de branche dédiée et ouverture de Pull Request sur GitHub ; accès strictement en lecture seule sur le NAS.
 - **Passerelle Bot Discord (`@SentinelBot` / Brad)** : Écouteur Discord avec limitation de débit à 5 RPM.
-- **Traçabilité Neo4j** : Nœuds `:AgentAction` et `:PullRequest` enregistrés dans le graphe.
+- **Traçabilité Neo4j** : Nœuds `:AgentAction` (avec la liste des outils utilisés) et `:PullRequest` enregistrés dans le graphe.
 
 ---
 

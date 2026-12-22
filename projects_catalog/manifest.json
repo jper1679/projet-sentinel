@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T23:34:08.610388+00:00",
+  "generated_at": "2026-12-22T03:24:13.136873+00:00",
   "description_filename": "PROJECT_DESCRIPTION.md",
   "projects": [
     {
@@ -23,6 +23,17 @@
       "updated_at": "2026-12-06T23:29:49.839735+00:00",
       "git_remote": null,
       "file_size": 1368
+    },
+    {
+      "slug": "bluetooth-gateway",
+      "name": "bluetooth-gateway",
+      "path": "C:\\Users\\Jean-Philippe\\git\\bluetooth-gateway",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-12-07T23:19:41.056485+00:00",
+      "git_remote": null,
+      "file_size": 0
     },
     {
       "slug": "brickstore",
@@ -113,6 +124,17 @@
       "file_size": 2560
     },
     {
+      "slug": "linux-cnc-mechmate",
+      "name": "linux-cnc-mechmate",
+      "path": "C:\\Users\\Jean-Philippe\\git\\linux-cnc-mechmate",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-12-19T20:46:17.564136+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
       "slug": "lvgl-simulator",
       "name": "LVGL Simulator",
       "path": "C:\\Users\\Jean-Philippe\\git\\LVGL Simulator",
@@ -124,6 +146,17 @@
       "file_size": 3279
     },
     {
+      "slug": "mcp-server",
+      "name": "mcp-server",
+      "path": "C:\\Users\\Jean-Philippe\\git\\mcp-server",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-12-15T00:25:47.450293+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
       "slug": "network-tool",
       "name": "network-tool",
       "path": "C:\\Users\\Jean-Philippe\\git\\network-tool",
@@ -133,6 +166,17 @@
       "updated_at": "2026-12-06T23:32:49.778230+00:00",
       "git_remote": null,
       "file_size": 3475
+    },
+    {
+      "slug": "openwebui",
+      "name": "openWebUI",
+      "path": "C:\\Users\\Jean-Philippe\\git\\openWebUI",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-12-20T00:06:39.850947+00:00",
+      "git_remote": null,
+      "file_size": 0
     },
     {
       "slug": "parts-calculator",

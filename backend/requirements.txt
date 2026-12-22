@@ -33,3 +33,4 @@ structlog==24.4.0
 google-genai
 PyGithub
 discord.py
+mcp>=1.9.0
