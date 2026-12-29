@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T03:24:13.136873+00:00",
+  "generated_at": "2026-12-29T17:38:13.817707+00:00",
   "description_filename": "PROJECT_DESCRIPTION.md",
   "projects": [
     {
@@ -67,6 +67,17 @@
       "updated_at": "2026-12-06T23:30:33.526219+00:00",
       "git_remote": null,
       "file_size": 3667
+    },
+    {
+      "slug": "gemini-cli",
+      "name": "gemini-cli",
+      "path": "C:\\Users\\Jean-Philippe\\git\\gemini-cli",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-12-29T17:34:01.633897+00:00",
+      "git_remote": null,
+      "file_size": 0
     },
     {
       "slug": "home-automation",
@@ -153,6 +164,17 @@
       "description_filename": "PROJECT_DESCRIPTION.md",
       "summary": null,
       "updated_at": "2026-12-15T00:25:47.450293+00:00",
+      "git_remote": null,
+      "file_size": 0
+    },
+    {
+      "slug": "nas-search",
+      "name": "nas-search",
+      "path": "C:\\Users\\Jean-Philippe\\git\\nas-search",
+      "has_description": false,
+      "description_filename": "PROJECT_DESCRIPTION.md",
+      "summary": null,
+      "updated_at": "2026-12-29T15:37:11.480172+00:00",
       "git_remote": null,
       "file_size": 0
     },

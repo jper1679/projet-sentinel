@@ -172,7 +172,8 @@ try:
         f"docker compose down --remove-orphans 2>/dev/null || true\n"
         f"echo '[NAS] Rebuild complet des conteneurs (no-cache)...'\n"
         f"docker compose build --no-cache\n"
-        f"mkdir -p ./projects_catalog\n"
+        f"mkdir -p ./projects_catalog ./data/gemini_cli\n"
+        f"chmod 777 ./data/gemini_cli 2>/dev/null || true\n"
         f"echo '[NAS] Démarrage des conteneurs...'\n"
         f"docker compose up -d --remove-orphans\n"
 

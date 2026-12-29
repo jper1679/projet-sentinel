@@ -48,8 +48,10 @@ services:
       NEO4J_USER: "neo4j"
       NAS_MCP_URL: "${NAS_MCP_URL:-}"
       NAS_MCP_TOKEN: "${NAS_MCP_TOKEN:-}"
+      AGENT_BACKEND: "${AGENT_BACKEND:-gemini_cli}"
     volumes:
       - ./projects_catalog:/app/projects_catalog:ro
+      - ./data/gemini_cli:/home/sentinel/.gemini
     depends_on:
       - neo4j
     expose:
@@ -74,8 +76,10 @@ services:
       NEO4J_USER: "neo4j"
       NAS_MCP_URL: "${NAS_MCP_URL:-}"
       NAS_MCP_TOKEN: "${NAS_MCP_TOKEN:-}"
+      AGENT_BACKEND: "${AGENT_BACKEND:-gemini_cli}"
     volumes:
       - ./projects_catalog:/app/projects_catalog:ro
+      - ./data/gemini_cli:/home/sentinel/.gemini
     depends_on:
       - neo4j
       - backend

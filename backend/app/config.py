@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     # Gemini AI
     # --------------------------------------------------------------------------
     gemini_api_key: str = ""
+    agent_backend: str = "gemini_cli"  # "gemini_cli" (OAuth Gemini Pro) | "api" (clé GEMINI_API_KEY)
+    gemini_cli_timeout_seconds: int = 180
+    gemini_cli_model: str = ""
 
     # --------------------------------------------------------------------------
     # GitHub Integration

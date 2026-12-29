@@ -13,6 +13,7 @@ import structlog
 from neo4j import AsyncSession
 
 from app.config import get_settings
+from app.services.gemini_cli_agent import run_gemini_cli_task
 from app.services.github_agent import GitHubService
 from app.services.mcp_client import call_nas_tool, list_nas_tools
 
@@ -155,6 +156,16 @@ async def run_agent_task(
     Returns:
         Dict contenant status, message/réponse, liste de PR URLs, et action_id.
     """
+    backend_mode = (
+        settings.agent_backend or os.environ.get("AGENT_BACKEND", "gemini_cli")
+    ).strip().lower()
+    if backend_mode == "gemini_cli" and custom_github_service is None:
+        return await run_gemini_cli_task(
+            prompt=prompt,
+            session=session,
+            project_id=project_id,
+        )
+
     api_key = settings.gemini_api_key or os.environ.get("GEMINI_API_KEY", "")
     if not api_key:
         raise ValueError("Clé API Gemini non configurée (GEMINI_API_KEY).")

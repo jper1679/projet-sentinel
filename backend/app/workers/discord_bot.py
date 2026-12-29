@@ -10,6 +10,7 @@ from discord.ext import commands
 
 from app.config import get_settings
 from app.services.gemini_agent import run_agent_task
+from app.services.gemini_cli_agent import ensure_gemini_cli_settings
 from app.database.connection import get_session
 
 import time
@@ -88,6 +89,37 @@ async def on_ready():
     print(f"🤖 Sentinel Discord Bot est connecté sous le nom de : {bot.user}")
 
 
+def _split_discord_message(text: str, limit: int = 1950, max_chunks: int = 4) -> list[str]:
+    """Découpe proprement une réponse longue pour respecter la limite Discord (2000 chars)."""
+    remaining = (text or "").strip()
+    if not remaining:
+        return ["Tâche terminée."]
+
+    chunks: list[str] = []
+    while remaining and len(chunks) < max_chunks:
+        if len(remaining) <= limit:
+            chunks.append(remaining)
+            remaining = ""
+            break
+
+        # Chercher un point de coupure propre (saut de ligne puis espace)
+        split_at = remaining.rfind("\n", 0, limit)
+        if split_at < limit // 2:
+            split_at = remaining.rfind(" ", 0, limit)
+        if split_at < limit // 2:
+            split_at = limit
+
+        chunks.append(remaining[:split_at].rstrip())
+        remaining = remaining[split_at:].lstrip()
+
+    if remaining and chunks:
+        suffix = "\n[... réponse tronquée pour Discord ...]"
+        head_limit = max(0, limit - len(suffix))
+        chunks[-1] = chunks[-1][:head_limit].rstrip() + suffix
+
+    return chunks
+
+
 @bot.event
 async def on_message(message: discord.Message):
     # Ne pas répondre à soi-même
@@ -161,12 +193,10 @@ async def on_message(message: discord.Message):
                         reply_lines.append(f"- <{url}>")
 
                 final_reply = "\n".join(reply_lines)
-                
-                # découpage si la réponse dépasse la limite Discord de 2000 caractères
-                if len(final_reply) > 2000:
-                    final_reply = final_reply[:1990] + "..."
-
-                await status_msg.edit(content=final_reply)
+                chunks = _split_discord_message(final_reply)
+                await status_msg.edit(content=chunks[0])
+                for extra_chunk in chunks[1:]:
+                    await message.channel.send(extra_chunk)
 
             except Exception as e:
                 logger.error("Error processing Discord bot command", error=str(e))
@@ -183,6 +213,12 @@ async def ping(ctx):
 
 def run_discord_bot():
     """Démarre le bot Discord worker."""
+    # Prépare ~/.gemini/settings.json pour Gemini CLI + MCP NAS avant le premier message
+    try:
+        ensure_gemini_cli_settings()
+    except Exception as exc:
+        logger.warning("Failed to initialize Gemini CLI settings at startup", error=str(exc))
+
     token = settings.discord_bot_token or os.environ.get("DISCORD_BOT_TOKEN", "")
     if not token or token.strip() == "":
         logger.warning("DISCORD_BOT_TOKEN manquant. Le worker Discord ne peut pas démarrer.")

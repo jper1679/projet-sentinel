@@ -12,6 +12,8 @@ nas_config.json
 *.pem
 *.key
 scratch/
+data/
+data/gemini_cli/
 
 
 # --- Python ---

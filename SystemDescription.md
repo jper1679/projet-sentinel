@@ -104,10 +104,12 @@ Une vue dédiée à l'inventaire et à la documentation de reprise de tous les p
 ---
 
 ## 11. Agent Autonome de Maintenance GitHub & Bot Discord
-- **Intégration Outils GitHub (`PyGithub`)** : Lecture et recherche dans le dépôt, proposition de PR.
-- **Accès NAS en Lecture Seule (`mcp_client.py`)** : Connexion optionnelle et tolérante aux pannes au serveur MCP local du NAS (transport *Streamable HTTP* + Bearer Token) permettant à Agent Brad d'explorer les dossiers et lire les documents autorisés du NAS.
-- **Règles de Sécurité** : Création systématique de branche dédiée et ouverture de Pull Request sur GitHub ; accès strictement en lecture seule sur le NAS.
-- **Passerelle Bot Discord (`@SentinelBot` / Brad)** : Écouteur Discord avec limitation de débit à 5 RPM.
+- **Moteur Agent Brad configurable (`AGENT_BACKEND`)** :
+  - Mode par défaut `gemini_cli` : exécution via `@google/gemini-cli` en session **OAuth Gemini Pro** persistante (`./data/gemini_cli`), avec désactivation explicite des clés API dans le sous-processus pour utiliser l'abonnement Gemini Pro.
+  - Mode de secours `api` : exécution via le SDK `google-genai` (`GEMINI_API_KEY`) avec outils GitHub (`PyGithub`) et client MCP NAS (`mcp_client.py`).
+- **Accès NAS en Lecture Seule (`mcp_client.py` & `settings.json`)** : Connexion optionnelle et tolérante aux pannes au serveur MCP local du NAS (transport *Streamable HTTP* + Bearer Token) permettant à Agent Brad d'explorer les dossiers et lire les documents autorisés du NAS.
+- **Règles de Sécurité** : Création systématique de branche dédiée et ouverture de Pull Request sur GitHub ; accès strictement en lecture seule sur le NAS ; tokens OAuth exclus de Git.
+- **Passerelle Bot Discord (`@SentinelBot` / Brad)** : Écouteur Discord avec limitation de débit à 5 RPM et découpage automatique des réponses longues.
 - **Traçabilité Neo4j** : Nœuds `:AgentAction` (avec la liste des outils utilisés) et `:PullRequest` enregistrés dans le graphe.
 
 ---

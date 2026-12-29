@@ -13,10 +13,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# Dépendances système minimales
+# Dépendances système minimales + Node.js 20 LTS + @google/gemini-cli
 RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
     curl \
+    ca-certificates \
+    gnupg \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && npm install -g @google/gemini-cli \
+    && npm cache clean --force \
     && rm -rf /var/lib/apt/lists/*
 
 # Copie et installation des dépendances Python
@@ -27,10 +33,12 @@ RUN pip install --upgrade pip && \
 # Copie du code source
 COPY app/ ./app/
 
-# Utilisateur non-root pour la sécurité
+# Utilisateur non-root pour la sécurité (avec HOME persistant pour Gemini CLI OAuth)
+ENV HOME=/home/sentinel
 RUN addgroup --system sentinel && \
-    adduser --system --ingroup sentinel sentinel && \
-    chown -R sentinel:sentinel /app
+    adduser --system --home /home/sentinel --ingroup sentinel sentinel && \
+    mkdir -p /home/sentinel/.gemini && \
+    chown -R sentinel:sentinel /app /home/sentinel
 USER sentinel
 
 # Port d'écoute
