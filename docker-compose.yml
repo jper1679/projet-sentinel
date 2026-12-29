@@ -49,6 +49,7 @@ services:
       NAS_MCP_URL: "${NAS_MCP_URL:-}"
       NAS_MCP_TOKEN: "${NAS_MCP_TOKEN:-}"
       AGENT_BACKEND: "${AGENT_BACKEND:-gemini_cli}"
+      GEMINI_CLI_TRUST_WORKSPACE: "true"
     volumes:
       - ./projects_catalog:/app/projects_catalog:ro
       - ./data/gemini_cli:/home/sentinel/.gemini
@@ -77,6 +78,7 @@ services:
       NAS_MCP_URL: "${NAS_MCP_URL:-}"
       NAS_MCP_TOKEN: "${NAS_MCP_TOKEN:-}"
       AGENT_BACKEND: "${AGENT_BACKEND:-gemini_cli}"
+      GEMINI_CLI_TRUST_WORKSPACE: "true"
     volumes:
       - ./projects_catalog:/app/projects_catalog:ro
       - ./data/gemini_cli:/home/sentinel/.gemini

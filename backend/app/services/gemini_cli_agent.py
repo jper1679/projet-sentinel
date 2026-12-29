@@ -137,9 +137,33 @@ def ensure_gemini_cli_settings(
     )
     os.replace(tmp_path, target_path)
 
+    # Garantir que /app est approuvé dans trustedFolders.json pour activer les serveurs MCP
+    trusted_path = target_path.parent / "trustedFolders.json"
+    trusted_data: Dict[str, str] = {}
+    if trusted_path.is_file():
+        try:
+            loaded_trusted = json.loads(trusted_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_trusted, dict):
+                trusted_data = loaded_trusted
+        except Exception as exc:
+            logger.warning(
+                "Could not parse existing trustedFolders.json; resetting",
+                path=str(trusted_path),
+                error=str(exc),
+            )
+    if trusted_data.get("/app") != "TRUST_FOLDER":
+        trusted_data["/app"] = "TRUST_FOLDER"
+        trusted_tmp = trusted_path.with_suffix(".json.tmp")
+        trusted_tmp.write_text(
+            json.dumps(trusted_data, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        os.replace(trusted_tmp, trusted_path)
+
     logger.info(
         "Gemini CLI settings.json synchronized",
         path=str(target_path),
+        trusted_folders_path=str(trusted_path),
         nas_mcp_enabled=bool(resolved_url),
         nas_mcp_token_configured=bool(resolved_token),
     )
@@ -180,6 +204,7 @@ def _build_subprocess_env(base_env: Optional[Dict[str, str]] = None) -> Dict[str
     sub_env.pop("GEMINI_API_KEY", None)
     sub_env.pop("GOOGLE_API_KEY", None)
     sub_env["NO_BROWSER"] = "true"
+    sub_env["GEMINI_CLI_TRUST_WORKSPACE"] = "true"
     sub_env["HOME"] = str(_get_gemini_home())
     return sub_env
 
@@ -210,7 +235,7 @@ async def run_gemini_cli_task(
         f"Demande utilisateur :\n{prompt.strip()}"
     )
 
-    cmd = ["gemini", "--prompt", full_prompt, "--yolo"]
+    cmd = ["gemini", "--prompt", full_prompt, "--yolo", "--skip-trust"]
     if model_name:
         cmd.extend(["-m", model_name])
 
